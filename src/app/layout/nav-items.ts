@@ -1,4 +1,4 @@
-import { homeOutline } from 'ionicons/icons';
+import { briefcaseOutline, homeOutline } from 'ionicons/icons';
 
 export interface NavItem {
   label: string;
@@ -11,4 +11,5 @@ export interface NavItem {
 /** Menu dùng chung cho sidebar và footer. Mỗi chức năng sau thêm mục của mình vào đây. */
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Trang chủ', path: '/', icon: homeOutline, exact: true },
+  { label: 'Việc làm', path: '/jobs', icon: briefcaseOutline },
 ];

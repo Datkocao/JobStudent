@@ -5,7 +5,22 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
-    // Hồ sơ người dùng. Rules cho jobs và applications sẽ thêm ở chức năng 4 và 7.
+    function isEmployer() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'employer';
+    }
+
+    // Tin tuyển dụng: ai đăng nhập cũng đọc được, chỉ chủ tin (employer) được ghi.
+    match /jobs/{jobId} {
+      allow read: if request.auth != null;
+      allow create: if isEmployer() && request.resource.data.employerId == request.auth.uid;
+      allow update: if isEmployer()
+        && resource.data.employerId == request.auth.uid
+        && request.resource.data.employerId == resource.data.employerId;
+      allow delete: if isEmployer() && resource.data.employerId == request.auth.uid;
+    }
+
+    // Hồ sơ người dùng. Rules cho applications sẽ thêm ở chức năng 7.
     match /users/{uid} {
       allow read: if isOwner(uid);
       allow create: if isOwner(uid)

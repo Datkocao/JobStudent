@@ -16,9 +16,9 @@ import { Sidebar } from '../sidebar/sidebar.component';
       </ion-menu>
       <div class="ion-page" id="main-content">
         <app-header />
-        <ion-content>
+        <ion-content #content>
           <main>
-            <router-outlet />
+            <router-outlet (activate)="content.scrollToTop()" />
           </main>
         </ion-content>
         <app-footer />

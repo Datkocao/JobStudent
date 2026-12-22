@@ -27,6 +27,10 @@ export const routes: Routes = [
         title: 'Trang chủ',
         loadComponent: () => import('./features/home/home.component').then((m) => m.Home),
       },
+      {
+        path: 'jobs',
+        loadChildren: () => import('./features/jobs/jobs.routes').then((m) => m.JOB_ROUTES),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

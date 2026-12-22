@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
   IonContent,
   IonHeader,
@@ -11,6 +11,8 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
+import { logOutOutline } from 'ionicons/icons';
+import { AuthService } from '../../core/auth/auth.service';
 import { NAV_ITEMS } from '../nav-items';
 
 /** Nội dung menu bên trái. Được đặt trong <ion-menu> của MainLayout (ion-split-pane cần ion-menu là con trực tiếp). */
@@ -55,6 +57,23 @@ import { NAV_ITEMS } from '../nav-items';
           }
         </ion-list>
       </nav>
+
+      @if (user(); as user) {
+        <ion-list lines="none">
+          <ion-item>
+            <ion-label>
+              <h2>{{ user.fullName }}</h2>
+              <p>{{ user.role === 'employer' ? 'Nhà tuyển dụng' : 'Sinh viên' }}</p>
+            </ion-label>
+          </ion-item>
+          <ion-menu-toggle [autoHide]="false">
+            <ion-item button detail="false" (click)="logout()">
+              <ion-icon slot="start" aria-hidden="true" [icon]="logoutIcon" />
+              <ion-label>Đăng xuất</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+        </ion-list>
+      }
     </ion-content>
   `,
   styles: `
@@ -74,5 +93,16 @@ import { NAV_ITEMS } from '../nav-items';
   `,
 })
 export class Sidebar {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
   protected readonly items = NAV_ITEMS;
+  protected readonly user = this.auth.user;
+  protected readonly logoutIcon = logOutOutline;
+
+  protected async logout(): Promise<void> {
+    if (await this.auth.logout()) {
+      await this.router.navigateByUrl('/login');
+    }
+  }
 }

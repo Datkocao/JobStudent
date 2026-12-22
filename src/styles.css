@@ -1,1 +1,28 @@
-/* You can add global styles to this file, and also import other style files */
+/* Ionic: các file CSS cốt lõi */
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/flex-utils.css';
+@import '@ionic/angular/css/display.css';
+
+/* Màu chủ đạo của JobStudent */
+:root {
+  --ion-color-primary: #0f6b5c;
+  --ion-color-primary-rgb: 15, 107, 92;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0d5e51;
+  --ion-color-primary-tint: #287a6b;
+
+  --ion-background-color: #f6f7f5;
+  --ion-background-color-rgb: 246, 247, 245;
+  --ion-text-color: #1c2421;
+  --ion-text-color-rgb: 28, 36, 33;
+}
+
+/* Nút nguy hiểm trong hộp xác nhận (confirm-dialog.service.ts) */
+.alert-button-danger {
+  color: var(--ion-color-danger);
+}

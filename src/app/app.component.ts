@@ -1,12 +1,14 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { IonApp } from '@ionic/angular';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [IonApp, RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.component.css',
-  templateUrl: './app.component.html',
+  template: `
+    <ion-app>
+      <router-outlet />
+    </ion-app>
+  `,
 })
-export class App {
-  protected readonly title = signal('JobStudent');
-}
+export class App {}

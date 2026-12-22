@@ -45,6 +45,11 @@ export class AuthService {
     }
   }
 
+  /** Cập nhật hồ sơ đang giữ sau khi người dùng sửa. */
+  patchUser(changes: Partial<Pick<AppUser, 'fullName' | 'phone'>>): void {
+    this.currentUser.update((user) => (user ? { ...user, ...changes } : null));
+  }
+
   async register(data: RegisterData): Promise<boolean> {
     try {
       const { user } = await createUserWithEmailAndPassword(this.auth, data.email, data.password);

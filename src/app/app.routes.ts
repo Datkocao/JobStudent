@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
+import { roleGuard } from './core/auth/role.guard';
 import { MainLayout } from './layout/main-layout/main-layout.component';
 
 export const routes: Routes = [
@@ -26,6 +27,13 @@ export const routes: Routes = [
         pathMatch: 'full',
         title: 'Trang chủ',
         loadComponent: () => import('./features/home/home.component').then((m) => m.Home),
+      },
+      {
+        path: 'profile',
+        title: 'Hồ sơ CV',
+        canActivate: [roleGuard('student')],
+        loadComponent: () =>
+          import('./features/profile/cv-form/cv-form.component').then((m) => m.CvForm),
       },
       {
         path: 'jobs',

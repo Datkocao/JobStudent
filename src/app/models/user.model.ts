@@ -7,3 +7,17 @@ export interface AppUser {
   email: string;
   phone: string;
 }
+
+export const WEEK_DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'] as const;
+
+/** Phần sinh viên tự sửa trong hồ sơ CV. */
+export interface StudentProfile {
+  fullName: string;
+  phone: string;
+  skills: string[];
+  experience: string;
+  /** Lịch rảnh, mỗi phần tử dạng "T2-Sáng". */
+  availability: string[];
+  /** Link Google Drive tới CV PDF, rỗng nếu chưa có. */
+  cvUrl: string;
+}

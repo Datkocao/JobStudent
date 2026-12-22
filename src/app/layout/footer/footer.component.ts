@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { IonFooter, IonIcon, IonToolbar } from '@ionic/angular';
-import { NAV_ITEMS } from '../nav-items';
+import { AuthService } from '../../core/auth/auth.service';
+import { navItemsFor } from '../nav-items';
 
 /** Thanh điều hướng dưới cùng, chỉ hiện trên màn hình nhỏ (màn hình rộng đã có sidebar). */
 @Component({
@@ -11,7 +12,7 @@ import { NAV_ITEMS } from '../nav-items';
     <ion-footer>
       <ion-toolbar>
         <nav aria-label="Điều hướng nhanh">
-          @for (item of items; track item.path) {
+          @for (item of items(); track item.path) {
             <a
               [routerLink]="item.path"
               routerLinkActive="active"
@@ -56,5 +57,6 @@ import { NAV_ITEMS } from '../nav-items';
   `,
 })
 export class Footer {
-  protected readonly items = NAV_ITEMS;
+  private readonly user = inject(AuthService).user;
+  protected readonly items = computed(() => navItemsFor(this.user()?.role));
 }

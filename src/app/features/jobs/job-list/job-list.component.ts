@@ -1,4 +1,5 @@
-import { Component, computed, inject, isDevMode, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Job } from '../../../models/job.model';
@@ -11,9 +12,12 @@ import { JobService } from '../job.service';
 
 @Component({
   selector: 'app-job-list',
-  imports: [IonButton, JobCard, EmptyState, Pagination, Skeleton],
+  imports: [IonButton, RouterLink, JobCard, EmptyState, Pagination, Skeleton],
   template: `
     <h1>Việc làm</h1>
+    @if (isEmployer()) {
+      <ion-button routerLink="/jobs/post" expand="block">Đăng tin mới</ion-button>
+    }
 
     @if (loading()) {
       <app-skeleton variant="card" [count]="3" />
@@ -28,9 +32,6 @@ import { JobService } from '../job.service';
           title="Chưa có việc làm"
           message="Khi có tin tuyển dụng mới, chúng sẽ hiện ở đây."
         />
-        @if (canAddSamples()) {
-          <ion-button expand="block" (click)="addSamples()">Thêm tin mẫu (chỉ để thử)</ion-button>
-        }
       }
       @if (result().total > pageSize) {
         <app-pagination [(page)]="page" [total]="result().total" [pageSize]="pageSize" />
@@ -49,9 +50,7 @@ export class JobList {
   protected readonly result = computed(() =>
     paginate(this.jobs() ?? [], this.page(), this.pageSize),
   );
-  protected readonly canAddSamples = computed(
-    () => isDevMode() && this.auth.user()?.role === 'employer',
-  );
+  protected readonly isEmployer = computed(() => this.auth.user()?.role === 'employer');
 
   constructor() {
     void this.load();
@@ -61,15 +60,5 @@ export class JobList {
     this.loading.set(true);
     this.jobs.set(await this.jobService.getLatest());
     this.loading.set(false);
-  }
-
-  protected async addSamples(): Promise<void> {
-    const user = this.auth.user();
-    if (!user) {
-      return;
-    }
-    this.loading.set(true);
-    await this.jobService.addSamples(user.uid);
-    await this.load();
   }
 }

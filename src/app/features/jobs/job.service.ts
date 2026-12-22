@@ -1,6 +1,8 @@
 import { inject, Service } from '@angular/core';
 import {
+  addDoc,
   collection,
+  deleteDoc,
   doc,
   DocumentData,
   Firestore,
@@ -10,12 +12,11 @@ import {
   orderBy,
   query,
   serverTimestamp,
-  writeBatch,
+  updateDoc,
 } from '@angular/fire/firestore';
 import { firebaseErrorMessage } from '../../core/firebase-error';
-import { Job } from '../../models/job.model';
+import { Job, JobInput } from '../../models/job.model';
 import { ToastService } from '../../shared/toast/toast.service';
-import { SAMPLE_JOBS } from './sample-jobs';
 
 @Service()
 export class JobService {
@@ -46,18 +47,34 @@ export class JobService {
     }
   }
 
-  /** Tạm thời, để có dữ liệu xem thử. Bỏ khi làm chức năng đăng tin. */
-  async addSamples(employerId: string): Promise<boolean> {
+  /** Trả về id tin mới, null nếu lỗi. */
+  async create(employerId: string, input: JobInput): Promise<string | null> {
     try {
-      const batch = writeBatch(this.firestore);
-      for (const job of SAMPLE_JOBS) {
-        batch.set(doc(collection(this.firestore, 'jobs')), {
-          ...job,
-          employerId,
-          createdAt: serverTimestamp(),
-        });
-      }
-      await batch.commit();
+      const created = await addDoc(collection(this.firestore, 'jobs'), {
+        ...input,
+        employerId,
+        createdAt: serverTimestamp(),
+      });
+      return created.id;
+    } catch (error) {
+      this.report(error);
+      return null;
+    }
+  }
+
+  async update(id: string, input: JobInput): Promise<boolean> {
+    try {
+      await updateDoc(doc(this.firestore, 'jobs', id), { ...input });
+      return true;
+    } catch (error) {
+      this.report(error);
+      return false;
+    }
+  }
+
+  async remove(id: string): Promise<boolean> {
+    try {
+      await deleteDoc(doc(this.firestore, 'jobs', id));
       return true;
     } catch (error) {
       this.report(error);

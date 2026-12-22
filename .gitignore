@@ -45,3 +45,5 @@ Thumbs.db
 
 # File patch chỉ để áp, không commit
 *.patch
+
+.firebase/

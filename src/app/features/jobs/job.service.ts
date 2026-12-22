@@ -1,4 +1,4 @@
-import { inject, Service } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 import {
   addDoc,
   collection,
@@ -13,9 +13,10 @@ import {
   query,
   serverTimestamp,
   updateDoc,
+  where,
 } from '@angular/fire/firestore';
 import { firebaseErrorMessage } from '../../core/firebase-error';
-import { Job, JobInput } from '../../models/job.model';
+import { EMPTY_JOB_FILTER, Job, JobFilter, JobInput } from '../../models/job.model';
 import { ToastService } from '../../shared/toast/toast.service';
 
 @Service()
@@ -23,11 +24,29 @@ export class JobService {
   private readonly firestore = inject(Firestore);
   private readonly toast = inject(ToastService);
 
-  /** Tin mới nhất trước. Trả về null nếu tải lỗi. */
-  async getLatest(max = 100): Promise<Job[] | null> {
+  /** Bộ lọc đang chọn, giữ lại khi quay về từ trang chi tiết. */
+  readonly filter = signal<JobFilter>(EMPTY_JOB_FILTER);
+
+  /**
+   * Tin mới nhất trước. Trả về null nếu tải lỗi.
+   * Loại và ca làm lọc trên Firestore (cần index trong firestore.indexes.json).
+   */
+  async getLatest(max = 100, filter = EMPTY_JOB_FILTER): Promise<Job[] | null> {
+    const conditions = [];
+    if (filter.type && filter.type !== 'Khác') {
+      conditions.push(where('type', '==', filter.type));
+    }
+    if (filter.shifts.length) {
+      conditions.push(where('shifts', 'array-contains-any', filter.shifts));
+    }
     try {
       const snapshot = await getDocs(
-        query(collection(this.firestore, 'jobs'), orderBy('createdAt', 'desc'), limit(max)),
+        query(
+          collection(this.firestore, 'jobs'),
+          ...conditions,
+          orderBy('createdAt', 'desc'),
+          limit(max),
+        ),
       );
       return snapshot.docs.map((item) => toJob(item.id, item.data()));
     } catch (error) {

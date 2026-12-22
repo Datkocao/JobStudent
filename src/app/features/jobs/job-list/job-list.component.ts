@@ -2,22 +2,25 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular';
 import { AuthService } from '../../../core/auth/auth.service';
-import { Job } from '../../../models/job.model';
+import { Job, JobFilter } from '../../../models/job.model';
 import { paginate } from '../../../models/paged-result.model';
 import { EmptyState } from '../../../shared/empty-state/empty-state.component';
 import { Pagination } from '../../../shared/pagination/pagination.component';
 import { Skeleton } from '../../../shared/skeleton/skeleton.component';
+import { filterJobs } from '../job-filter';
+import { JobSearch } from '../job-search/job-search.component';
 import { JobCard } from '../job-card/job-card.component';
 import { JobService } from '../job.service';
 
 @Component({
   selector: 'app-job-list',
-  imports: [IonButton, RouterLink, JobCard, EmptyState, Pagination, Skeleton],
+  imports: [IonButton, RouterLink, JobCard, JobSearch, EmptyState, Pagination, Skeleton],
   template: `
     <h1>Việc làm</h1>
     @if (isEmployer()) {
       <ion-button routerLink="/jobs/post" expand="block">Đăng tin mới</ion-button>
     }
+    <app-job-search [filter]="filter()" (filterChange)="applyFilter($event)" />
 
     @if (loading()) {
       <app-skeleton variant="card" [count]="3" />
@@ -25,12 +28,13 @@ import { JobService } from '../job.service';
       <app-empty-state title="Không tải được danh sách" message="Vui lòng thử lại." />
       <ion-button expand="block" (click)="load()">Thử lại</ion-button>
     } @else {
+      <p role="status">{{ result().total }} việc làm</p>
       @for (job of result().items; track job.id) {
         <app-job-card [job]="job" />
       } @empty {
         <app-empty-state
-          title="Chưa có việc làm"
-          message="Khi có tin tuyển dụng mới, chúng sẽ hiện ở đây."
+          title="Không có việc làm phù hợp"
+          message="Thử đổi từ khóa hoặc bỏ bớt điều kiện lọc."
         />
       }
       @if (result().total > pageSize) {
@@ -47,18 +51,35 @@ export class JobList {
   protected readonly page = signal(1);
   protected readonly loading = signal(true);
   protected readonly jobs = signal<Job[] | null>(null);
+  protected readonly filter = this.jobService.filter.asReadonly();
   protected readonly result = computed(() =>
-    paginate(this.jobs() ?? [], this.page(), this.pageSize),
+    paginate(filterJobs(this.jobs() ?? [], this.filter()), this.page(), this.pageSize),
   );
+  /** Số thứ tự lần tải, để bỏ kết quả cũ về muộn. */
+  private request = 0;
   protected readonly isEmployer = computed(() => this.auth.user()?.role === 'employer');
 
   constructor() {
     void this.load();
   }
 
+  protected applyFilter(next: JobFilter): void {
+    const previous = this.filter();
+    this.jobService.filter.set(next);
+    this.page.set(1);
+    // Chỉ tải lại khi điều kiện lọc trên Firestore thay đổi.
+    if (next.type !== previous.type || next.shifts.join() !== previous.shifts.join()) {
+      void this.load();
+    }
+  }
+
   protected async load(): Promise<void> {
+    const request = ++this.request;
     this.loading.set(true);
-    this.jobs.set(await this.jobService.getLatest());
-    this.loading.set(false);
+    const jobs = await this.jobService.getLatest(100, this.filter());
+    if (request === this.request) {
+      this.jobs.set(jobs);
+      this.loading.set(false);
+    }
   }
 }

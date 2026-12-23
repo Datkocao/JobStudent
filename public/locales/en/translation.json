@@ -305,5 +305,14 @@
   "applicantNotice": "{{name}} applied for {{job}}",
   "newMark": "New",
   "appliedOn": "Applied on {{date}}",
-  "noNotifications": "No notifications yet."
+  "noNotifications": "No notifications yet.",
+  "companyContactPhone": "Company phone",
+  "companyContactEmail": "Company contact email",
+  "personalPage": "Personal page",
+  "openCvDrive": "Open CV PDF on Google Drive",
+  "viewPdf": "View PDF file",
+  "hidePdf": "Hide PDF file",
+  "myCv": "My CV",
+  "cvLoadError": "Could not load your CV. Please reload the page.",
+  "editCv": "Edit CV"
 }

@@ -305,5 +305,14 @@
   "applicantNotice": "{{name}} ứng tuyển {{job}}",
   "newMark": "Mới",
   "appliedOn": "Đơn nộp ngày {{date}}",
-  "noNotifications": "Chưa có thông báo."
+  "noNotifications": "Chưa có thông báo.",
+  "companyContactPhone": "Số điện thoại công ty",
+  "companyContactEmail": "Email liên hệ công ty",
+  "personalPage": "Trang cá nhân",
+  "openCvDrive": "Mở CV PDF trên Google Drive",
+  "viewPdf": "Xem file PDF",
+  "hidePdf": "Ẩn file PDF",
+  "myCv": "CV của tôi",
+  "cvLoadError": "Không tải được CV. Hãy tải lại trang.",
+  "editCv": "Sửa CV"
 }

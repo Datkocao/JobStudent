@@ -23,53 +23,8 @@ import { AuthService } from '../../../core/auth/auth.service';
     IonSpinner,
   ],
   host: { class: 'ion-page' },
-  template: `
-    <ion-content>
-      <main>
-        <h1>{{ 'login' | translate }}</h1>
-        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-          <ion-input
-            formControlName="email"
-            type="email"
-            autocomplete="email"
-            [label]="'email' | translate"
-            labelPlacement="stacked"
-            fill="outline"
-            [errorText]="'invalidEmailInput' | translate"
-          />
-          <ion-input
-            formControlName="password"
-            type="password"
-            autocomplete="current-password"
-            [label]="'password' | translate"
-            labelPlacement="stacked"
-            fill="outline"
-            [errorText]="'passwordRequired' | translate"
-          >
-            <ion-input-password-toggle slot="end" />
-          </ion-input>
-          <ion-button type="submit" expand="block" [disabled]="loading()">
-            @if (loading()) {
-              <ion-spinner name="crescent" [attr.aria-label]="'signingIn' | translate" />
-            } @else {
-              {{ 'login' | translate }}
-            }
-          </ion-button>
-        </form>
-        <p>{{ 'noAccount' | translate }}<a routerLink="/register">{{ 'register' | translate }}</a></p>
-      </main>
-    </ion-content>
-  `,
-  styles: `
-    main {
-      max-width: 420px;
-      margin: 0 auto;
-      padding: 32px 16px;
-    }
-    ion-input {
-      margin-bottom: 16px;
-    }
-  `,
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.css',
 })
 export class Login {
   private readonly auth = inject(AuthService);

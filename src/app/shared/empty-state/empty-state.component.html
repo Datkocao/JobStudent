@@ -1,0 +1,6 @@
+<ion-icon [icon]="icon()" aria-hidden="true" />
+<h2>{{ title() | translate }}</h2>
+@if (message()) {
+  <p>{{ message() | translate }}</p>
+}
+<ng-content />

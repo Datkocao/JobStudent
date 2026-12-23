@@ -12,22 +12,7 @@ import { JobService } from '../job.service';
 @Component({
   selector: 'app-saved-jobs',
   imports: [TranslatePipe, IonButton, JobCard, EmptyState, Skeleton],
-  template: `
-    <h1>{{ 'savedJobsTitle' | translate }}</h1>
-
-    @if (loading()) {
-      <app-skeleton variant="card" [count]="3" />
-    } @else if (jobs() === null) {
-      <app-empty-state title="jobListError" message="pleaseRetry" />
-      <ion-button expand="block" (click)="load()">{{ 'retry' | translate }}</ion-button>
-    } @else {
-      @for (job of jobs(); track job.id) {
-        <app-job-card [job]="job" />
-      } @empty {
-        <app-empty-state title="noSavedJobs" message="noSavedJobsMessage" />
-      }
-    }
-  `,
+  templateUrl: './saved-jobs.component.html',
 })
 export class SavedJobs {
   private readonly jobService = inject(JobService);

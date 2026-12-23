@@ -17,33 +17,7 @@ import { JobService } from '../job.service';
 @Component({
   selector: 'app-job-list',
   imports: [TranslatePipe, IonButton, RouterLink, JobCard, JobSearch, EmptyState, Pagination, Skeleton],
-  template: `
-    <h1>{{ 'jobs' | translate }}</h1>
-    @if (isEmployer()) {
-      <ion-button routerLink="/jobs/post" expand="block">{{ 'postNewJob' | translate }}</ion-button>
-    }
-    <app-job-search [filter]="filter()" (filterChange)="applyFilter($event)" />
-
-    @if (loading()) {
-      <app-skeleton variant="card" [count]="3" />
-    } @else if (jobs() === null) {
-      <app-empty-state title="jobListError" message="pleaseRetry" />
-      <ion-button expand="block" (click)="load()">{{ 'retry' | translate }}</ion-button>
-    } @else {
-      <p role="status">{{ 'jobCount' | translate: { count: result().total } }}</p>
-      @for (job of result().items; track job.id) {
-        <app-job-card [job]="job" [availability]="availability()" />
-      } @empty {
-        <app-empty-state
-          title="noMatchingJobs"
-          message="noMatchingJobsMessage"
-        />
-      }
-      @if (result().total > pageSize) {
-        <app-pagination [(page)]="page" [total]="result().total" [pageSize]="pageSize" />
-      }
-    }
-  `,
+  templateUrl: './job-list.component.html',
 })
 export class JobList {
   private readonly jobService = inject(JobService);

@@ -12,24 +12,7 @@ import { injectAvailability } from '../profile/availability';
 @Component({
   selector: 'app-home',
   imports: [TranslatePipe, RouterLink, JobCard, EmptyState, Skeleton],
-  template: `
-    <h1>{{ 'hello' | translate: { name: user()?.fullName } }}</h1>
-    <h2>{{ 'latestJobs' | translate }}</h2>
-
-    @if (loading()) {
-      <app-skeleton variant="card" [count]="3" />
-    } @else {
-      @for (job of jobs(); track job.id) {
-        <app-job-card [job]="job" [availability]="availability()" />
-      } @empty {
-        <app-empty-state
-          title="noJobsTitle"
-          message="noJobsMessage"
-        />
-      }
-    }
-    <p><a routerLink="/jobs">{{ 'viewAllJobs' | translate }}</a></p>
-  `,
+  templateUrl: './home.component.html',
 })
 export class Home {
   private readonly jobService = inject(JobService);

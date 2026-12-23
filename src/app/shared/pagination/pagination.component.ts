@@ -7,37 +7,8 @@ import { chevronBackOutline, chevronForwardOutline } from 'ionicons/icons';
 @Component({
   selector: 'app-pagination',
   imports: [TranslatePipe, IonButton, IonIcon],
-  template: `
-    @if (totalPages() > 1) {
-      <nav [attr.aria-label]="'pagination' | translate">
-        <ion-button
-          fill="clear"
-          [attr.aria-label]="'previousPage' | translate"
-          [disabled]="page() <= 1"
-          (click)="go(page() - 1)"
-        >
-          <ion-icon slot="icon-only" [icon]="icons.back" />
-        </ion-button>
-        <span aria-live="polite">{{ 'pageOf' | translate: { page: page(), total: totalPages() } }}</span>
-        <ion-button
-          fill="clear"
-          [attr.aria-label]="'nextPage' | translate"
-          [disabled]="page() >= totalPages()"
-          (click)="go(page() + 1)"
-        >
-          <ion-icon slot="icon-only" [icon]="icons.forward" />
-        </ion-button>
-      </nav>
-    }
-  `,
-  styles: `
-    nav {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-  `,
+  templateUrl: './pagination.component.html',
+  styleUrl: './pagination.component.css',
 })
 export class Pagination {
   /** Trang hiện tại, bắt đầu từ 1. */

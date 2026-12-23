@@ -1,16 +1,16 @@
-import { LabelPipe, translateLabel } from '../../shared/i18n/label.pipe';
+import { LabelPipe, translateLabel } from '../../../shared/i18n/label.pipe';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular';
-import { AuthService } from '../../core/auth/auth.service';
-import { Application, STATUS_LABELS } from '../../models/application.model';
-import { Job, matchingShifts, remainingSlots } from '../../models/job.model';
-import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
-import { EmptyState } from '../../shared/empty-state/empty-state.component';
-import { Skeleton } from '../../shared/skeleton/skeleton.component';
-import { JobService } from '../jobs/job.service';
-import { ApplicationService } from './application.service';
+import { AuthService } from '../../../core/auth/auth.service';
+import { Application, STATUS_LABELS } from '../../../models/application.model';
+import { Job, matchingShifts, remainingSlots } from '../../../models/job.model';
+import { ConfirmDialogService } from '../../../shared/confirm-dialog/confirm-dialog.service';
+import { EmptyState } from '../../../shared/empty-state/empty-state.component';
+import { Skeleton } from '../../../shared/skeleton/skeleton.component';
+import { JobService } from '../../jobs/job.service';
+import { ApplicationService } from '../application.service';
 
 @Component({
   selector: 'app-applicant-list',

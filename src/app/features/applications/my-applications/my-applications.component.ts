@@ -2,14 +2,14 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular';
-import { AuthService } from '../../core/auth/auth.service';
-import { Application, isProfileReady, STATUS_LABELS } from '../../models/application.model';
-import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
-import { EmptyState } from '../../shared/empty-state/empty-state.component';
-import { Skeleton } from '../../shared/skeleton/skeleton.component';
-import { ToastService } from '../../shared/toast/toast.service';
-import { ProfileService } from '../profile/profile.service';
-import { ApplicationService } from './application.service';
+import { AuthService } from '../../../core/auth/auth.service';
+import { Application, isProfileReady, STATUS_LABELS } from '../../../models/application.model';
+import { ConfirmDialogService } from '../../../shared/confirm-dialog/confirm-dialog.service';
+import { EmptyState } from '../../../shared/empty-state/empty-state.component';
+import { Skeleton } from '../../../shared/skeleton/skeleton.component';
+import { ToastService } from '../../../shared/toast/toast.service';
+import { ProfileService } from '../../profile/profile.service';
+import { ApplicationService } from '../application.service';
 
 @Component({
   selector: 'app-my-applications',

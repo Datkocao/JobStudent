@@ -27,39 +27,8 @@ import { filter, map, startWith } from 'rxjs';
     RouterLink,
     TranslatePipe,
   ],
-  template: `
-    <ion-header class="ion-no-border">
-      <ion-toolbar>
-        <ion-buttons slot="start">
-          <ion-menu-button [attr.aria-label]="'openMenu' | translate" />
-        </ion-buttons>
-        <ion-title>{{ title() | translate }}</ion-title>
-        <ion-buttons slot="end">
-          <ion-button aria-label="Tiếng Việt / English" (click)="toggleLang()">
-            {{ translate.getCurrentLang() === 'en' ? 'EN' : 'VI' }}
-          </ion-button>
-          <ion-button routerLink="/account" [attr.aria-label]="'account' | translate">
-            <ion-icon slot="icon-only" [icon]="accountIcon" />
-          </ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-  `,
-  styles: `
-    ion-toolbar {
-      --border-width: 0 0 1px;
-      --border-color: var(--app-line);
-    }
-    ion-title {
-      font-size: 1rem;
-      font-weight: 600;
-    }
-    @media (min-width: 768px) {
-      ion-buttons[slot='start'] {
-        display: none;
-      }
-    }
-  `,
+  templateUrl: './header.component.html',
+  styleUrl: './header.component.css',
 })
 export class Header {
   private readonly router = inject(Router);

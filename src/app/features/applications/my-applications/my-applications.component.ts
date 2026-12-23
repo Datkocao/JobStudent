@@ -2,68 +2,20 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular';
-import { AuthService } from '../../core/auth/auth.service';
-import { Application, isProfileReady, STATUS_LABELS } from '../../models/application.model';
-import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog.service';
-import { EmptyState } from '../../shared/empty-state/empty-state.component';
-import { Skeleton } from '../../shared/skeleton/skeleton.component';
-import { ToastService } from '../../shared/toast/toast.service';
-import { ProfileService } from '../profile/profile.service';
-import { ApplicationService } from './application.service';
+import { AuthService } from '../../../core/auth/auth.service';
+import { Application, isProfileReady, STATUS_LABELS } from '../../../models/application.model';
+import { ConfirmDialogService } from '../../../shared/confirm-dialog/confirm-dialog.service';
+import { EmptyState } from '../../../shared/empty-state/empty-state.component';
+import { Skeleton } from '../../../shared/skeleton/skeleton.component';
+import { ToastService } from '../../../shared/toast/toast.service';
+import { ProfileService } from '../../profile/profile.service';
+import { ApplicationService } from '../application.service';
 
 @Component({
   selector: 'app-my-applications',
   imports: [TranslatePipe, RouterLink, IonButton, EmptyState, Skeleton],
-  template: `
-    <h1>{{ 'myApplicationsTitle' | translate }}</h1>
-
-    @if (loading()) {
-      <app-skeleton [count]="5" />
-    } @else if (items() === null) {
-      <app-empty-state title="applicationListError" message="pleaseRetry" />
-      <ion-button expand="block" (click)="load()">{{ 'retry' | translate }}</ion-button>
-    } @else {
-      @for (item of items(); track item.id) {
-        <article>
-          <h2><a [routerLink]="['/jobs', item.jobId]">{{ item.jobTitle }}</a></h2>
-          <p>
-            {{ item.companyName }} ·
-            <strong>{{ labels[item.status] | translate }}</strong>
-          </p>
-          @if (item.status === 'accepted') {
-            @if (item.message) {
-              <p>{{ 'messageLabel' | translate }} {{ item.message }}</p>
-            }
-            <p>
-              {{ 'contactLabel' | translate }}
-              <a [href]="'tel:' + item.contactPhone">{{ item.contactPhone }}</a>
-            </p>
-          }
-          @if (item.status === 'pending') {
-            <ion-button [disabled]="busy()" (click)="updateCv(item)">
-              {{ 'updateApplication' | translate }}
-            </ion-button>
-            <ion-button color="danger" fill="outline" [disabled]="busy()" (click)="withdraw(item)">
-              {{ 'withdrawApplication' | translate }}
-            </ion-button>
-          }
-        </article>
-      } @empty {
-        <app-empty-state title="noApplications" message="noApplicationsMessage">
-          <ion-button routerLink="/jobs">{{ 'findJobs' | translate }}</ion-button>
-        </app-empty-state>
-      }
-    }
-  `,
-  styles: `
-    article {
-      padding: 12px 0;
-      border-bottom: 1px solid var(--ion-color-light-shade);
-    }
-    h2 {
-      font-size: 1.125rem;
-    }
-  `,
+  templateUrl: './my-applications.component.html',
+  styleUrl: './my-applications.component.css',
 })
 export class MyApplications {
   private readonly applications = inject(ApplicationService);

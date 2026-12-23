@@ -40,7 +40,9 @@ export const routes: Routes = [
         title: 'myApplications',
         canActivate: [roleGuard('student')],
         loadComponent: () =>
-          import('./features/applications/my-applications.component').then((m) => m.MyApplications),
+          import('./features/applications/my-applications/my-applications.component').then(
+            (m) => m.MyApplications,
+          ),
       },
       {
         path: 'saved',

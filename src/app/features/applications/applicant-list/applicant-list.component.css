@@ -1,0 +1,10 @@
+article {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ion-color-light-shade);
+}
+h2 {
+  font-size: 1.125rem;
+}
+.pre {
+  white-space: pre-line;
+}

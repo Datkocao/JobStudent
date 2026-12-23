@@ -1,0 +1,11 @@
+a {
+  display: block;
+  text-decoration: none;
+}
+ion-card {
+  margin: 0 0 12px;
+}
+.match {
+  color: var(--ion-color-primary);
+  font-weight: 600;
+}

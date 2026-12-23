@@ -1,0 +1,14 @@
+<ion-split-pane contentId="main-content" when="md">
+  <ion-menu contentId="main-content">
+    <app-sidebar />
+  </ion-menu>
+  <div class="ion-page" id="main-content">
+    <app-header />
+    <ion-content #content>
+      <main>
+        <router-outlet (activate)="content.scrollToTop()" />
+      </main>
+    </ion-content>
+    <app-footer />
+  </div>
+</ion-split-pane>

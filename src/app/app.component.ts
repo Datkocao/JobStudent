@@ -5,10 +5,6 @@ import { IonApp } from '@ionic/angular';
 @Component({
   imports: [IonApp, RouterOutlet],
   selector: 'app-root',
-  template: `
-    <ion-app>
-      <router-outlet />
-    </ion-app>
-  `,
+  templateUrl: './app.component.html',
 })
 export class App {}

@@ -1,13 +1,14 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { IonFooter, IonIcon, IonToolbar } from '@ionic/angular';
+import { IonBadge, IonFooter, IonIcon, IonToolbar } from '@ionic/angular';
 import { AuthService } from '../../core/auth/auth.service';
+import { BadgeService } from '../../core/notifications/badge.service';
 import { navItemsFor } from '../nav-items';
 
 /** Thanh điều hướng dưới cùng, chỉ hiện trên màn hình nhỏ (màn hình rộng đã có sidebar). */
 @Component({
   selector: 'app-footer',
-  imports: [IonFooter, IonToolbar, IonIcon, RouterLink, RouterLinkActive],
+  imports: [IonBadge, IonFooter, IonToolbar, IonIcon, RouterLink, RouterLinkActive],
   template: `
     <ion-footer>
       <ion-toolbar>
@@ -21,6 +22,11 @@ import { navItemsFor } from '../nav-items';
             >
               <ion-icon aria-hidden="true" [icon]="item.icon" />
               <span>{{ item.label }}</span>
+              @if (badges.countFor(item.path); as count) {
+                <ion-badge color="danger" [attr.aria-label]="count + ' mục mới'">
+                  {{ count }}
+                </ion-badge>
+              }
             </a>
           }
         </nav>
@@ -37,6 +43,7 @@ import { navItemsFor } from '../nav-items';
       display: flex;
     }
     a {
+      position: relative;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -54,9 +61,15 @@ import { navItemsFor } from '../nav-items';
     ion-icon {
       font-size: 24px;
     }
+    ion-badge {
+      position: absolute;
+      top: 2px;
+      left: calc(50% + 6px);
+    }
   `,
 })
 export class Footer {
   private readonly user = inject(AuthService).user;
+  protected readonly badges = inject(BadgeService);
   protected readonly items = computed(() => navItemsFor(this.user()?.role));
 }

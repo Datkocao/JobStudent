@@ -7,7 +7,7 @@ import {
   IonCardSubtitle,
   IonCardTitle,
 } from '@ionic/angular';
-import { Job } from '../../../models/job.model';
+import { isListed, Job, matchingShifts, remainingSlots } from '../../../models/job.model';
 import { formatSalary } from '../job-format';
 
 @Component({
@@ -22,6 +22,12 @@ import { formatSalary } from '../job-format';
         </ion-card-header>
         <ion-card-content>
           <strong>{{ salary() }}</strong> · Ca {{ job().shifts.join(', ') }}
+          @if (matches().length) {
+            <p class="match">Khớp lịch rảnh: {{ matches().join(', ') }}</p>
+          }
+          @if (note(); as note) {
+            <p>{{ note }}</p>
+          }
         </ion-card-content>
       </ion-card>
     </a>
@@ -34,9 +40,28 @@ import { formatSalary } from '../job-format';
     ion-card {
       margin: 0 0 12px;
     }
+    .match {
+      color: var(--ion-color-primary);
+      font-weight: 600;
+    }
   `,
 })
 export class JobCard {
   readonly job = input.required<Job>();
+  /** Lịch rảnh của sinh viên đang xem, để đánh dấu ca khớp. */
+  readonly availability = input<readonly string[]>([]);
+  protected readonly matches = computed(() =>
+    matchingShifts(this.job().shifts, this.availability()),
+  );
+  protected readonly note = computed(() => {
+    const job = this.job();
+    if (job.closed) {
+      return 'Đã đóng';
+    }
+    if (!isListed(job)) {
+      return 'Đã hết hạn';
+    }
+    return remainingSlots(job) === 0 ? 'Đã đủ người' : '';
+  });
   protected readonly salary = computed(() => formatSalary(this.job().salary));
 }

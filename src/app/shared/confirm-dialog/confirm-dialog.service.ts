@@ -32,4 +32,19 @@ export class ConfirmDialogService {
     const { role } = await alert.onDidDismiss();
     return role === 'confirm';
   }
+
+  /** Hộp nhập một đoạn chữ. Trả về null nếu người dùng hủy. */
+  async prompt(header: string, placeholder: string, confirmText: string): Promise<string | null> {
+    const alert = await this.alerts.create({
+      header,
+      inputs: [{ name: 'text', type: 'textarea', placeholder, attributes: { maxlength: 300 } }],
+      buttons: [
+        { text: 'Hủy', role: 'cancel' },
+        { text: confirmText, role: 'confirm' },
+      ],
+    });
+    await alert.present();
+    const { role, data } = await alert.onDidDismiss<{ values: { text?: string } }>();
+    return role === 'confirm' ? (data?.values.text ?? '').trim() : null;
+  }
 }

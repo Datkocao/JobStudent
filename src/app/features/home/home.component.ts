@@ -6,6 +6,7 @@ import { EmptyState } from '../../shared/empty-state/empty-state.component';
 import { Skeleton } from '../../shared/skeleton/skeleton.component';
 import { JobCard } from '../jobs/job-card/job-card.component';
 import { JobService } from '../jobs/job.service';
+import { injectAvailability } from '../profile/availability';
 
 @Component({
   selector: 'app-home',
@@ -18,7 +19,7 @@ import { JobService } from '../jobs/job.service';
       <app-skeleton variant="card" [count]="3" />
     } @else {
       @for (job of jobs(); track job.id) {
-        <app-job-card [job]="job" />
+        <app-job-card [job]="job" [availability]="availability()" />
       } @empty {
         <app-empty-state
           title="Chưa có việc làm"
@@ -33,6 +34,7 @@ export class Home {
   private readonly jobService = inject(JobService);
 
   protected readonly user = inject(AuthService).user;
+  protected readonly availability = injectAvailability();
   protected readonly loading = signal(true);
   protected readonly jobs = signal<Job[]>([]);
 

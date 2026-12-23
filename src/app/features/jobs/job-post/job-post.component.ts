@@ -21,6 +21,7 @@ import { JOB_TYPES, JobInput, SHIFTS } from '../../../models/job.model';
 import { EmptyState } from '../../../shared/empty-state/empty-state.component';
 import { Skeleton } from '../../../shared/skeleton/skeleton.component';
 import { ToastService } from '../../../shared/toast/toast.service';
+import { ProfileService } from '../../profile/profile.service';
 import { parseSalary } from '../job-format';
 import { JobService } from '../job.service';
 
@@ -172,6 +173,37 @@ const POSITIVE_INTEGER = [Validators.required, Validators.min(1), Validators.pat
           fill="outline"
           errorText="Nhập yêu cầu"
         />
+        <h2>Liên hệ công ty (hiện ở cuối tin)</h2>
+        <ion-input
+          formControlName="companyName"
+          label="Tên công ty hoặc cửa hàng"
+          labelPlacement="stacked"
+          fill="outline"
+          errorText="Nhập tên công ty"
+        />
+        <ion-input
+          formControlName="companyAddress"
+          label="Địa chỉ"
+          labelPlacement="stacked"
+          fill="outline"
+          errorText="Nhập địa chỉ"
+        />
+        <ion-input
+          formControlName="contactPhone"
+          type="tel"
+          label="Số điện thoại công ty"
+          labelPlacement="stacked"
+          fill="outline"
+          errorText="Số điện thoại gồm 10 hoặc 11 chữ số, bắt đầu bằng 0"
+        />
+        <ion-input
+          formControlName="contactEmail"
+          type="email"
+          label="Email liên hệ"
+          labelPlacement="stacked"
+          fill="outline"
+          errorText="Nhập đúng địa chỉ email"
+        />
         <ion-button type="submit" expand="block" [disabled]="saving()">
           @if (saving()) {
             <ion-spinner name="crescent" aria-label="Đang lưu" />
@@ -192,6 +224,7 @@ const POSITIVE_INTEGER = [Validators.required, Validators.min(1), Validators.pat
 })
 export class JobPost {
   private readonly jobService = inject(JobService);
+  private readonly profiles = inject(ProfileService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -216,7 +249,14 @@ export class JobPost {
     deadline: ['', [Validators.required, notPast]],
     description: ['', NOT_BLANK],
     requirements: ['', NOT_BLANK],
+    companyName: ['', NOT_BLANK],
+    companyAddress: ['', NOT_BLANK],
+    contactPhone: ['', [Validators.required, Validators.pattern(/^0\d{9,10}$/)]],
+    contactEmail: ['', [Validators.required, Validators.email]],
   });
+
+  /** Số người đã nhận của tin đang sửa. */
+  private acceptedCount = 0;
 
   private readonly type = toSignal(this.form.controls.type.valueChanges, { initialValue: '' });
   protected readonly isOther = computed(() => this.type() === OTHER_TYPE);
@@ -231,6 +271,8 @@ export class JobPost {
         custom.disable();
       }
     });
+    // Điền sẵn thông tin công ty đã lưu.
+    this.form.patchValue(this.auth.user()?.company ?? {});
     if (this.id) {
       void this.load(this.id);
     }
@@ -261,13 +303,30 @@ export class JobPost {
       deadline: toDeadline(value.deadline),
       description: value.description.trim(),
       requirements: value.requirements.trim(),
+      companyName: value.companyName.trim(),
+      companyAddress: value.companyAddress.trim(),
+      contactPhone: value.contactPhone,
+      contactEmail: value.contactEmail.trim(),
     };
+    if (input.quantity < this.acceptedCount) {
+      void this.toast.error(`Bạn đã nhận ${this.acceptedCount} người, số lượng không thể ít hơn.`);
+      return;
+    }
 
     this.saving.set(true);
     const savedId = this.id
       ? (await this.jobService.update(this.id, input)) && this.id
       : await this.jobService.create(user.uid, input);
     if (savedId) {
+      const company = {
+        companyName: input.companyName,
+        companyAddress: input.companyAddress,
+        contactPhone: input.contactPhone,
+        contactEmail: input.contactEmail,
+      };
+      if (await this.profiles.saveCompany(user.uid, company)) {
+        this.auth.patchUser({ company });
+      }
       void this.toast.success(this.id ? 'Đã lưu tin' : 'Đã đăng tin');
       await this.router.navigate(['/jobs', savedId], { replaceUrl: true });
     }
@@ -279,7 +338,13 @@ export class JobPost {
     if (job && job.employerId === this.auth.user()?.uid) {
       // Loại không có trong danh sách là loại tự nhập.
       const listed = (JOB_TYPES as readonly string[]).includes(job.type);
+      this.acceptedCount = job.acceptedCount;
+      const company = this.auth.user()?.company;
       this.form.setValue({
+        companyName: job.companyName || (company?.companyName ?? ''),
+        companyAddress: job.companyAddress || (company?.companyAddress ?? ''),
+        contactPhone: job.contactPhone || (company?.contactPhone ?? ''),
+        contactEmail: job.contactEmail || (company?.contactEmail ?? ''),
         title: job.title,
         type: listed ? job.type : OTHER_TYPE,
         customType: listed ? '' : job.type,

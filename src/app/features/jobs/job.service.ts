@@ -2,7 +2,6 @@ import { inject, Service, signal } from '@angular/core';
 import {
   addDoc,
   collection,
-  deleteDoc,
   doc,
   DocumentData,
   Firestore,
@@ -16,7 +15,7 @@ import {
   where,
 } from '@angular/fire/firestore';
 import { firebaseErrorMessage } from '../../core/firebase-error';
-import { EMPTY_JOB_FILTER, Job, JobFilter, JobInput } from '../../models/job.model';
+import { EMPTY_JOB_FILTER, isListed, Job, JobFilter, JobInput } from '../../models/job.model';
 import { ToastService } from '../../shared/toast/toast.service';
 
 @Service()
@@ -28,7 +27,7 @@ export class JobService {
   readonly filter = signal<JobFilter>(EMPTY_JOB_FILTER);
 
   /**
-   * Tin mới nhất trước. Trả về null nếu tải lỗi.
+   * Tin còn mở, mới nhất trước. Trả về null nếu tải lỗi.
    * Loại và ca làm lọc trên Firestore (cần index trong firestore.indexes.json).
    */
   async getLatest(max = 100, filter = EMPTY_JOB_FILTER): Promise<Job[] | null> {
@@ -45,10 +44,28 @@ export class JobService {
           collection(this.firestore, 'jobs'),
           ...conditions,
           orderBy('createdAt', 'desc'),
-          limit(max),
+          limit(100),
         ),
       );
-      return snapshot.docs.map((item) => toJob(item.id, item.data()));
+      return snapshot.docs
+        .map((item) => toJob(item.id, item.data()))
+        .filter((job) => isListed(job))
+        .slice(0, max);
+    } catch (error) {
+      this.report(error);
+      return null;
+    }
+  }
+
+  /** Mọi tin của một nhà tuyển dụng, kể cả đã đóng hoặc hết hạn. */
+  async getByEmployer(employerId: string): Promise<Job[] | null> {
+    try {
+      const snapshot = await getDocs(
+        query(collection(this.firestore, 'jobs'), where('employerId', '==', employerId)),
+      );
+      return snapshot.docs
+        .map((item) => toJob(item.id, item.data()))
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     } catch (error) {
       this.report(error);
       return null;
@@ -72,6 +89,8 @@ export class JobService {
       const created = await addDoc(collection(this.firestore, 'jobs'), {
         ...input,
         employerId,
+        acceptedCount: 0,
+        closed: false,
         createdAt: serverTimestamp(),
       });
       return created.id;
@@ -91,9 +110,10 @@ export class JobService {
     }
   }
 
-  async remove(id: string): Promise<boolean> {
+  /** Đóng tin thay vì xóa, để sinh viên không mất lịch sử đơn. */
+  async close(id: string): Promise<boolean> {
     try {
-      await deleteDoc(doc(this.firestore, 'jobs', id));
+      await updateDoc(doc(this.firestore, 'jobs', id), { closed: true });
       return true;
     } catch (error) {
       this.report(error);
@@ -120,6 +140,12 @@ function toJob(id: string, data: DocumentData): Job {
     shifts: data['shifts'] ?? [],
     quantity: data['quantity'],
     deadline: data['deadline'].toDate(),
-    createdAt: data['createdAt'].toDate(),
+    createdAt: data['createdAt']?.toDate() ?? new Date(),
+    acceptedCount: data['acceptedCount'] ?? 0,
+    closed: data['closed'] ?? false,
+    companyName: data['companyName'] ?? '',
+    companyAddress: data['companyAddress'] ?? '',
+    contactPhone: data['contactPhone'] ?? '',
+    contactEmail: data['contactEmail'] ?? '',
   };
 }

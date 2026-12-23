@@ -1,8 +1,10 @@
+import { CompanyInfo } from './user.model';
+
 export const JOB_TYPES = ['Phục vụ', 'Bán hàng', 'Gia sư', 'Giao hàng', 'Khác'] as const;
 export const SHIFTS = ['Sáng', 'Chiều', 'Tối'] as const;
 
 /** Phần nhà tuyển dụng nhập khi đăng hoặc sửa tin. */
-export type JobInput = Omit<Job, 'id' | 'employerId' | 'createdAt'>;
+export type JobInput = Omit<Job, 'id' | 'employerId' | 'createdAt' | 'acceptedCount' | 'closed'>;
 
 export interface JobFilter {
   keyword: string;
@@ -22,7 +24,7 @@ export const EMPTY_JOB_FILTER: JobFilter = {
   minSalary: null,
 };
 
-export interface Job {
+export interface Job extends CompanyInfo {
   id: string;
   employerId: string;
   title: string;
@@ -36,4 +38,23 @@ export interface Job {
   quantity: number;
   deadline: Date;
   createdAt: Date;
+  /** Số người đã được nhận. Còn tuyển = quantity - acceptedCount. */
+  acceptedCount: number;
+  /** Tin đã đóng: không hiện trong danh sách, không nhận đơn. */
+  closed: boolean;
+}
+
+export function remainingSlots(job: Job): number {
+  return Math.max(0, job.quantity - job.acceptedCount);
+}
+
+/** Tin còn hiện trong danh sách: chưa đóng và chưa hết hạn. */
+export function isListed(job: Job, now = new Date()): boolean {
+  return !job.closed && job.deadline >= now;
+}
+
+/** Ca của tin trùng với lịch rảnh (mỗi phần tử lịch dạng "T2-Sáng"). */
+export function matchingShifts(shifts: readonly string[], availability: readonly string[]): string[] {
+  const free = new Set(availability.map((slot) => slot.split('-')[1]));
+  return shifts.filter((shift) => free.has(shift));
 }

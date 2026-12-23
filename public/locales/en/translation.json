@@ -300,5 +300,10 @@
   "province": "Province/City",
   "provinceRequired": "Choose a province or city",
   "areaDetail": "Area (ward, commune, street)",
-  "invalidPhoto": "Could not read this image. Choose a JPG or PNG."
+  "invalidPhoto": "Could not read this image. Choose a JPG or PNG.",
+  "notifications": "Notifications",
+  "applicantNotice": "{{name}} applied for {{job}}",
+  "newMark": "New",
+  "appliedOn": "Applied on {{date}}",
+  "noNotifications": "No notifications yet."
 }

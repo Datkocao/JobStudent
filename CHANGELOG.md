@@ -33,6 +33,8 @@ Mẫu copy-paste:
 
 ### Fixed
 - Merge `origin/main` (`them nhan huy don cv`) và bổ sung đủ bản dịch vi/en cho các màn hình, dialog, toast mới.
+- Đổi mật khẩu: sửa lại ô mật khẩu mới thì ô nhập lại được kiểm tra lại, không còn đổi sang mật khẩu chưa xác nhận — @datkocao
+- Thông báo ở trang Tài khoản hiện đúng trạng thái đơn và đổi theo ngôn ngữ VI/EN — @datkocao
 
 ## [0.1.0] - 2026-12-20
 

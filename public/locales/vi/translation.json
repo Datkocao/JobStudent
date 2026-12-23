@@ -300,5 +300,10 @@
   "province": "Tỉnh/Thành phố",
   "provinceRequired": "Chọn tỉnh hoặc thành phố",
   "areaDetail": "Khu vực (phường, xã, đường)",
-  "invalidPhoto": "Không đọc được ảnh này. Hãy chọn ảnh JPG hoặc PNG."
+  "invalidPhoto": "Không đọc được ảnh này. Hãy chọn ảnh JPG hoặc PNG.",
+  "notifications": "Thông báo",
+  "applicantNotice": "{{name}} ứng tuyển {{job}}",
+  "newMark": "Mới",
+  "appliedOn": "Đơn nộp ngày {{date}}",
+  "noNotifications": "Chưa có thông báo."
 }

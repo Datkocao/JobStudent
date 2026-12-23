@@ -1,5 +1,6 @@
 import { TranslatePipe } from '@ngx-translate/core';
 import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormGroupDirective, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IonButton, IonInput, IonInputPasswordToggle } from '@ionic/angular';
@@ -59,6 +60,13 @@ export class Account {
     next: ['', [Validators.required, Validators.minLength(6)]],
     confirm: ['', [Validators.required, matchNext]],
   });
+
+  constructor() {
+    // Sửa mật khẩu mới thì kiểm tra lại ô nhập lại.
+    this.passwordForm.controls.next.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.passwordForm.controls.confirm.updateValueAndValidity());
+  }
 
   protected async saveInfo(): Promise<void> {
     if (!this.user || this.infoForm.invalid) {

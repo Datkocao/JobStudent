@@ -1,15 +1,32 @@
-import { IonButton } from '@ionic/angular';
-import { TranslateService } from '@ngx-translate/core';
-import { TranslatePipe } from '@ngx-translate/core';
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
+import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink } from '@angular/router';
+import {
+  IonButton,
+  IonButtons,
+  IonHeader,
+  IonIcon,
+  IonMenuButton,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { personCircleOutline } from 'ionicons/icons';
 import { filter, map, startWith } from 'rxjs';
-import { IonButtons, IonHeader, IonMenuButton, IonTitle, IonToolbar } from '@ionic/angular';
 
 @Component({
   selector: 'app-header',
-  imports: [IonButton, TranslatePipe, IonHeader, IonToolbar, IonButtons, IonMenuButton, IonTitle],
+  imports: [
+    IonButton,
+    IonButtons,
+    IonHeader,
+    IonIcon,
+    IonMenuButton,
+    IonTitle,
+    IonToolbar,
+    RouterLink,
+    TranslatePipe,
+  ],
   template: `
     <ion-header class="ion-no-border">
       <ion-toolbar>
@@ -20,6 +37,9 @@ import { IonButtons, IonHeader, IonMenuButton, IonTitle, IonToolbar } from '@ion
         <ion-buttons slot="end">
           <ion-button aria-label="Tiếng Việt / English" (click)="toggleLang()">
             {{ translate.getCurrentLang() === 'en' ? 'EN' : 'VI' }}
+          </ion-button>
+          <ion-button routerLink="/account" [attr.aria-label]="'account' | translate">
+            <ion-icon slot="icon-only" [icon]="accountIcon" />
           </ion-button>
         </ion-buttons>
       </ion-toolbar>
@@ -44,6 +64,7 @@ import { IonButtons, IonHeader, IonMenuButton, IonTitle, IonToolbar } from '@ion
 export class Header {
   private readonly router = inject(Router);
   protected readonly translate = inject(TranslateService);
+  protected readonly accountIcon = personCircleOutline;
 
   protected toggleLang(): void {
     const lang = this.translate.getCurrentLang() === 'en' ? 'vi' : 'en';
@@ -59,7 +80,7 @@ export class Header {
       startWith(null),
       map(() => pageTitle(this.router.routerState.snapshot.root)),
     ),
-    { initialValue: 'JobStudent' },
+    { initialValue: 'appName' },
   );
 }
 
@@ -67,5 +88,5 @@ function pageTitle(route: ActivatedRouteSnapshot): string {
   while (route.firstChild) {
     route = route.firstChild;
   }
-  return route.title ?? 'JobStudent';
+  return route.title ?? 'appName';
 }

@@ -1,4 +1,4 @@
-import { UserRole } from './user.model';
+import { CompanyInfo, UserRole } from './user.model';
 
 export interface LoginData {
   email: string;
@@ -9,4 +9,5 @@ export interface RegisterData extends LoginData {
   role: UserRole;
   fullName: string;
   phone: string;
+  company?: CompanyInfo;
 }

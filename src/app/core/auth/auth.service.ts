@@ -3,6 +3,9 @@ import {
   Auth,
   createUserWithEmailAndPassword,
   deleteUser,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword,
   signInWithEmailAndPassword,
   signOut,
 } from '@angular/fire/auth';
@@ -46,7 +49,7 @@ export class AuthService {
   }
 
   /** Cập nhật hồ sơ đang giữ sau khi người dùng sửa. */
-  patchUser(changes: Partial<Pick<AppUser, 'fullName' | 'phone'>>): void {
+  patchUser(changes: Partial<Pick<AppUser, 'fullName' | 'phone' | 'company'>>): void {
     this.currentUser.update((user) => (user ? { ...user, ...changes } : null));
   }
 
@@ -59,6 +62,7 @@ export class AuthService {
         fullName: data.fullName.trim(),
         email: user.email ?? data.email,
         phone: data.phone,
+        ...(data.company && { company: data.company }),
       };
       try {
         const { uid, ...fields } = profile;
@@ -96,6 +100,33 @@ export class AuthService {
     }
   }
 
+  /** Firebase yêu cầu xác nhận mật khẩu cũ trước khi đổi. */
+  async changePassword(current: string, next: string): Promise<boolean> {
+    const user = this.auth.currentUser;
+    if (!user?.email) {
+      return false;
+    }
+    try {
+      await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, current));
+    } catch (error) {
+      console.error(error);
+      const code = (error as { code?: string }).code;
+      void this.toast.error(
+        code === 'auth/invalid-credential' || code === 'auth/wrong-password'
+          ? 'wrongCurrentPassword'
+          : firebaseErrorMessage(error),
+      );
+      return false;
+    }
+    try {
+      await updatePassword(user, next);
+      return true;
+    } catch (error) {
+      this.report(error);
+      return false;
+    }
+  }
+
   async logout(): Promise<boolean> {
     try {
       await signOut(this.auth);
@@ -119,6 +150,7 @@ export class AuthService {
       fullName: data['fullName'],
       email: data['email'],
       phone: data['phone'],
+      company: data['company'],
     };
   }
 

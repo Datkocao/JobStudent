@@ -10,17 +10,97 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'employer';
     }
 
+    function job(jobId) {
+      return get(/databases/$(database)/documents/jobs/$(jobId)).data;
+    }
+
+    function jobIsOpen(jobId) {
+      return !job(jobId).get('closed', false)
+        && job(jobId).deadline > request.time
+        && job(jobId).get('acceptedCount', 0) < job(jobId).quantity;
+    }
+
+    function acceptedChange(jobId) {
+      return getAfter(/databases/$(database)/documents/jobs/$(jobId)).data.get('acceptedCount', 0)
+        - job(jobId).get('acceptedCount', 0);
+    }
+
+    function validCount() {
+      return request.resource.data.get('acceptedCount', 0) >= 0
+        && request.resource.data.get('acceptedCount', 0) <= request.resource.data.quantity;
+    }
+
     // Tin tuyển dụng: ai đăng nhập cũng đọc được, chỉ chủ tin (employer) được ghi.
     match /jobs/{jobId} {
       allow read: if request.auth != null;
-      allow create: if isEmployer() && request.resource.data.employerId == request.auth.uid;
+      allow create: if isEmployer()
+        && request.resource.data.employerId == request.auth.uid
+        && request.resource.data.acceptedCount == 0
+        && request.resource.data.closed == false
+        && request.resource.data.companyName.size() > 0
+        && request.resource.data.contactPhone.size() > 0
+        && request.resource.data.contactEmail.size() > 0;
       allow update: if isEmployer()
         && resource.data.employerId == request.auth.uid
-        && request.resource.data.employerId == resource.data.employerId;
-      allow delete: if isEmployer() && resource.data.employerId == request.auth.uid;
+        && request.resource.data.employerId == resource.data.employerId
+        && validCount();
+      // Không xóa tin, chỉ đóng.
     }
 
-    // Hồ sơ người dùng. Rules cho applications sẽ thêm ở chức năng 7.
+    // Đơn ứng tuyển: id là jobId_studentId.
+    match /applications/{appId} {
+      function signedIn() {
+        return request.auth != null;
+      }
+
+      function isApplicant() {
+        return signedIn() && resource.data.studentId == request.auth.uid;
+      }
+
+      function isRecipient() {
+        return signedIn() && resource.data.employerId == request.auth.uid;
+      }
+
+      // Cho phép sinh viên hỏi đơn chưa tồn tại của chính mình.
+      allow get: if signedIn() && (resource == null
+        ? appId.matches('.*_' + request.auth.uid)
+        : isApplicant() || isRecipient());
+      allow list: if isApplicant() || isRecipient();
+
+      allow create: if signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'student'
+        && appId == request.resource.data.jobId + '_' + request.auth.uid
+        && request.resource.data.studentId == request.auth.uid
+        && request.resource.data.employerId == job(request.resource.data.jobId).employerId
+        && request.resource.data.status == 'pending'
+        && request.resource.data.message == ''
+        && jobIsOpen(request.resource.data.jobId);
+
+      // Sinh viên: sửa đơn đang chờ, hoặc nộp lại đơn bị từ chối.
+      allow update: if isApplicant()
+        && resource.data.status in ['pending', 'rejected']
+        && request.resource.data.status == 'pending'
+        && request.resource.data.message == ''
+        && request.resource.data.jobId == resource.data.jobId
+        && request.resource.data.studentId == resource.data.studentId
+        && request.resource.data.employerId == resource.data.employerId
+        && (resource.data.status == 'pending' || jobIsOpen(resource.data.jobId));
+
+      // Nhà tuyển dụng: chỉ đổi trạng thái và lời nhắn, số người nhận phải khớp.
+      allow update: if isRecipient()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'message'])
+        && (
+          (resource.data.status == 'pending' && request.resource.data.status == 'rejected')
+          || (resource.data.status == 'pending' && request.resource.data.status == 'accepted'
+            && acceptedChange(resource.data.jobId) == 1)
+          || (resource.data.status == 'accepted' && request.resource.data.status == 'pending'
+            && acceptedChange(resource.data.jobId) == -1)
+        );
+
+      allow delete: if isApplicant() && resource.data.status == 'pending';
+    }
+
+    // Hồ sơ người dùng.
     match /users/{uid} {
       allow read: if isOwner(uid);
       allow create: if isOwner(uid)

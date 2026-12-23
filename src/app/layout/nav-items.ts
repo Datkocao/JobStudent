@@ -1,7 +1,15 @@
-import { briefcaseOutline, documentTextOutline, homeOutline } from 'ionicons/icons';
+import {
+  bookmarkOutline,
+  briefcaseOutline,
+  documentTextOutline,
+  homeOutline,
+  listOutline,
+  paperPlaneOutline,
+} from 'ionicons/icons';
 import { UserRole } from '../models/user.model';
 
 export interface NavItem {
+  /** Khóa dịch trong file translation.json. */
   label: string;
   path: string;
   icon: string;
@@ -15,6 +23,9 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'home', path: '/', icon: homeOutline, exact: true },
   { label: 'jobs', path: '/jobs', icon: briefcaseOutline },
+  { label: 'myApplications', path: '/applications', icon: paperPlaneOutline, role: 'student' },
+  { label: 'savedJobs', path: '/saved', icon: bookmarkOutline, role: 'student' },
+  { label: 'myJobs', path: '/my-jobs', icon: listOutline, role: 'employer' },
   { label: 'cvProfile', path: '/profile', icon: documentTextOutline, role: 'student' },
 ];
 

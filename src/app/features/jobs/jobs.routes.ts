@@ -22,6 +22,13 @@ export const JOB_ROUTES: Routes = [
     loadComponent: loadJobPost,
   },
   {
+    path: ':id/applicants',
+    title: 'applicants',
+    canActivate: [roleGuard('employer')],
+    loadComponent: () =>
+      import('../applications/applicant-list.component').then((m) => m.ApplicantList),
+  },
+  {
     path: ':id',
     title: 'jobDetail',
     loadComponent: () => import('./job-detail/job-detail.component').then((m) => m.JobDetail),

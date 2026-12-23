@@ -2,6 +2,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
+  IonBadge,
   IonContent,
   IonHeader,
   IonIcon,
@@ -12,14 +13,17 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
-import { logOutOutline } from 'ionicons/icons';
+import { logOutOutline, personCircleOutline } from 'ionicons/icons';
 import { AuthService } from '../../core/auth/auth.service';
+import { BadgeService } from '../../core/notifications/badge.service';
 import { navItemsFor } from '../nav-items';
 
 /** Nội dung menu bên trái. Được đặt trong <ion-menu> của MainLayout (ion-split-pane cần ion-menu là con trực tiếp). */
 @Component({
   selector: 'app-sidebar',
-  imports: [TranslatePipe, 
+  imports: [
+    TranslatePipe,
+    IonBadge,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -53,6 +57,15 @@ import { navItemsFor } from '../nav-items';
               >
                 <ion-icon slot="start" aria-hidden="true" [icon]="item.icon" />
                 <ion-label>{{ item.label | translate }}</ion-label>
+                @if (badges.countFor(item.path); as count) {
+                  <ion-badge
+                    slot="end"
+                    color="danger"
+                    [attr.aria-label]="'newItemsCount' | translate: { count }"
+                  >
+                    {{ count }}
+                  </ion-badge>
+                }
               </ion-item>
             </ion-menu-toggle>
           }
@@ -69,6 +82,12 @@ import { navItemsFor } from '../nav-items';
               <p>{{ (user.role === 'employer' ? 'employer' : 'student') | translate }}</p>
             </ion-label>
           </ion-item>
+          <ion-menu-toggle [autoHide]="false">
+            <ion-item button detail="false" routerLink="/account" routerLinkActive="selected">
+              <ion-icon slot="start" aria-hidden="true" [icon]="accountIcon" />
+              <ion-label>{{ 'account' | translate }}</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
           <ion-menu-toggle [autoHide]="false">
             <ion-item button detail="false" (click)="logout()">
               <ion-icon slot="start" aria-hidden="true" [icon]="logoutIcon" />
@@ -121,6 +140,8 @@ export class Sidebar {
   protected readonly user = this.auth.user;
   protected readonly items = computed(() => navItemsFor(this.user()?.role));
   protected readonly logoutIcon = logOutOutline;
+  protected readonly accountIcon = personCircleOutline;
+  protected readonly badges = inject(BadgeService);
 
   protected async logout(): Promise<void> {
     if (await this.auth.logout()) {

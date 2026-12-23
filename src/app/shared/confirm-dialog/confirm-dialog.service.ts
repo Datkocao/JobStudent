@@ -35,4 +35,26 @@ export class ConfirmDialogService {
     const { role } = await alert.onDidDismiss();
     return role === 'confirm';
   }
+
+  /** Hộp nhập một đoạn chữ. Các tham số là khóa dịch. Trả về null nếu người dùng hủy. */
+  async prompt(header: string, placeholder: string, confirmText: string): Promise<string | null> {
+    const alert = await this.alerts.create({
+      header: this.translate.instant(header),
+      inputs: [
+        {
+          name: 'text',
+          type: 'textarea',
+          placeholder: this.translate.instant(placeholder),
+          attributes: { maxlength: 300 },
+        },
+      ],
+      buttons: [
+        { text: this.translate.instant('cancel'), role: 'cancel' },
+        { text: this.translate.instant(confirmText), role: 'confirm' },
+      ],
+    });
+    await alert.present();
+    const { role, data } = await alert.onDidDismiss<{ values: { text?: string } }>();
+    return role === 'confirm' ? (data?.values.text ?? '').trim() : null;
+  }
 }

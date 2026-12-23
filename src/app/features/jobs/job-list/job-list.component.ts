@@ -8,6 +8,7 @@ import { paginate } from '../../../models/paged-result.model';
 import { EmptyState } from '../../../shared/empty-state/empty-state.component';
 import { Pagination } from '../../../shared/pagination/pagination.component';
 import { Skeleton } from '../../../shared/skeleton/skeleton.component';
+import { injectAvailability } from '../../profile/availability';
 import { filterJobs } from '../job-filter';
 import { JobSearch } from '../job-search/job-search.component';
 import { JobCard } from '../job-card/job-card.component';
@@ -31,7 +32,7 @@ import { JobService } from '../job.service';
     } @else {
       <p role="status">{{ 'jobCount' | translate: { count: result().total } }}</p>
       @for (job of result().items; track job.id) {
-        <app-job-card [job]="job" />
+        <app-job-card [job]="job" [availability]="availability()" />
       } @empty {
         <app-empty-state
           title="noMatchingJobs"
@@ -48,6 +49,7 @@ export class JobList {
   private readonly jobService = inject(JobService);
   private readonly auth = inject(AuthService);
 
+  protected readonly availability = injectAvailability();
   protected readonly pageSize = 10;
   protected readonly page = signal(1);
   protected readonly loading = signal(true);

@@ -36,6 +36,33 @@ export const routes: Routes = [
           import('./features/profile/cv-form/cv-form.component').then((m) => m.CvForm),
       },
       {
+        path: 'applications',
+        title: 'myApplications',
+        canActivate: [roleGuard('student')],
+        loadComponent: () =>
+          import('./features/applications/my-applications.component').then((m) => m.MyApplications),
+      },
+      {
+        path: 'saved',
+        title: 'savedJobsTitle',
+        canActivate: [roleGuard('student')],
+        loadComponent: () =>
+          import('./features/jobs/saved-jobs/saved-jobs.component').then((m) => m.SavedJobs),
+      },
+      {
+        path: 'my-jobs',
+        title: 'myJobs',
+        canActivate: [roleGuard('employer')],
+        loadComponent: () =>
+          import('./features/jobs/my-jobs/my-jobs.component').then((m) => m.MyJobs),
+      },
+      {
+        path: 'account',
+        title: 'account',
+        loadComponent: () =>
+          import('./features/account/account.component').then((m) => m.Account),
+      },
+      {
         path: 'jobs',
         loadChildren: () => import('./features/jobs/jobs.routes').then((m) => m.JOB_ROUTES),
       },

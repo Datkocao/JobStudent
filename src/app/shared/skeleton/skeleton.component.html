@@ -1,0 +1,23 @@
+@for (row of rows(); track row) {
+  @switch (variant()) {
+    @case ('card') {
+      <div class="card">
+        <ion-skeleton-text [animated]="true" class="cover" />
+        <ion-skeleton-text [animated]="true" class="line wide" />
+        <ion-skeleton-text [animated]="true" class="line" />
+      </div>
+    }
+    @case ('list') {
+      <div class="list">
+        <ion-skeleton-text [animated]="true" class="avatar" />
+        <div class="lines">
+          <ion-skeleton-text [animated]="true" class="line wide" />
+          <ion-skeleton-text [animated]="true" class="line" />
+        </div>
+      </div>
+    }
+    @default {
+      <ion-skeleton-text [animated]="true" class="line" />
+    }
+  }
+}

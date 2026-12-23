@@ -1,0 +1,19 @@
+<h1>{{ 'myJobsTitle' | translate }}</h1>
+
+@if (loading()) {
+  <app-skeleton variant="card" [count]="3" />
+} @else if (jobs() === null) {
+  <app-empty-state title="jobListError" message="pleaseRetry" />
+  <ion-button expand="block" (click)="load()">{{ 'retry' | translate }}</ion-button>
+} @else {
+  @for (job of jobs(); track job.id) {
+    <app-job-card [job]="job" />
+    @if (badges.countForJob(job.id); as count) {
+      <ion-button fill="clear" color="danger" [routerLink]="['/jobs', job.id, 'applicants']">
+        {{ 'newApplicationCount' | translate: { count } }}
+      </ion-button>
+    }
+  } @empty {
+    <app-empty-state title="noPostedJobs" message="noPostedJobsMessage" />
+  }
+}

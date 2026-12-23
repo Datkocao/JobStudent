@@ -1,0 +1,60 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title class="brand">{{ 'appName' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content>
+  <nav [attr.aria-label]="'mainMenu' | translate">
+    <ion-list lines="none">
+      @for (item of items(); track item.path) {
+        <ion-menu-toggle [autoHide]="false">
+          <ion-item
+            button
+            detail="false"
+            [routerLink]="item.path"
+            routerLinkActive="selected"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+          >
+            <ion-icon slot="start" aria-hidden="true" [icon]="item.icon" />
+            <ion-label>{{ item.label | translate }}</ion-label>
+            @if (badges.countFor(item.path); as count) {
+              <ion-badge
+                slot="end"
+                color="danger"
+                [attr.aria-label]="'newItemsCount' | translate: { count }"
+              >
+                {{ count }}
+              </ion-badge>
+            }
+          </ion-item>
+        </ion-menu-toggle>
+      }
+    </ion-list>
+  </nav>
+
+</ion-content>
+<div class="account">
+  @if (user(); as user) {
+    <ion-list lines="none">
+      <ion-item>
+        <ion-label>
+          <h2>{{ user.fullName }}</h2>
+          <p>{{ (user.role === 'employer' ? 'employer' : 'student') | translate }}</p>
+        </ion-label>
+      </ion-item>
+      <ion-menu-toggle [autoHide]="false">
+        <ion-item button detail="false" routerLink="/account" routerLinkActive="selected">
+          <ion-icon slot="start" aria-hidden="true" [icon]="accountIcon" />
+          <ion-label>{{ 'account' | translate }}</ion-label>
+        </ion-item>
+      </ion-menu-toggle>
+      <ion-menu-toggle [autoHide]="false">
+        <ion-item button detail="false" (click)="logout()">
+          <ion-icon slot="start" aria-hidden="true" [icon]="logoutIcon" />
+          <ion-label>{{ 'logout' | translate }}</ion-label>
+        </ion-item>
+      </ion-menu-toggle>
+    </ion-list>
+  }
+</div>

@@ -1,0 +1,260 @@
+<h1 #heading tabindex="-1">{{ 'cvProfile' | translate }}</h1>
+
+@if (loading()) {
+  <app-skeleton [count]="5" />
+} @else if (failed()) {
+  <app-empty-state title="profileLoadError" message="pleaseRetry" />
+  <ion-button expand="block" (click)="load()">{{ 'retry' | translate }}</ion-button>
+} @else if (!editing()) {
+  @if (saved(); as cv) {
+    <app-cv-view [cv]="cv" />
+    <p>{{ 'availabilityLabel' | translate }} {{ cv.availability.length ? (cv.availability | label) : ('noValue' | translate) }}</p>
+  }
+  <ion-button expand="block" (click)="edit()">{{ 'edit' | translate }}</ion-button>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h2>{{ 'profilePhoto' | translate }}</h2>
+    @if (photo()) {
+      <img [src]="photo()" [alt]="'currentPhoto' | translate" width="120" height="120" />
+      <ion-button fill="clear" color="danger" (click)="photo.set('')">{{ 'removePhoto' | translate }}</ion-button>
+    }
+    <label class="file">
+      {{ 'choosePhoto' | translate }}
+      <input type="file" accept="image/*" (change)="pickPhoto($event)" />
+    </label>
+
+    <h2>{{ 'about' | translate }}</h2>
+
+    <ion-input
+      formControlName="fullName"
+      [label]="'fullName' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [errorText]="'fullNameRequired' | translate"
+    />
+
+    <ion-input
+      formControlName="headline"
+      [label]="'headline' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+    />
+
+    <ion-textarea
+      formControlName="summary"
+      [label]="'summary' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [autoGrow]="true"
+      [rows]="3"
+    />
+
+    <h2>{{ 'contactInfo' | translate }}</h2>
+
+    <ion-input
+      formControlName="phone"
+      [label]="'phone' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      type="tel"
+      [errorText]="'invalidPhone' | translate"
+    />
+
+    <p>Email: {{ email }} {{ 'loginEmail' | translate }}</p>
+
+    <ion-input
+      formControlName="birthday"
+      [label]="'birthday' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      type="date"
+    />
+
+    <ion-input
+      formControlName="address"
+      [label]="'cvAddress' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+    />
+
+    <ion-input
+      formControlName="website"
+      [label]="'website' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      type="url"
+      [errorText]="'invalidWebLink' | translate"
+    />
+
+    <h2>{{ 'skillsAndHobbies' | translate }}</h2>
+
+    <ion-textarea
+      formControlName="skills"
+      [label]="'skills' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [autoGrow]="true"
+      [rows]="3"
+      [helperText]="'skillsPerLine' | translate"
+    />
+
+    <ion-textarea
+      formControlName="hobbies"
+      [label]="'hobbies' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [autoGrow]="true"
+      [rows]="3"
+      [helperText]="'hobbiesPerLine' | translate"
+    />
+
+    <h2>{{ 'education' | translate }}</h2>
+    <div formArrayName="education">
+      @for (group of education.controls; track group; let i = $index) {
+        <fieldset class="entry" [formGroupName]="i">
+          <legend>{{ 'school' | translate }} {{ i + 1 }}</legend>
+          <ion-input
+            formControlName="school"
+            [label]="'school' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+          />
+          <ion-input
+            formControlName="period"
+            [label]="'studyPeriod' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+          />
+          <ion-input
+            formControlName="major"
+            [label]="'major' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+          />
+          <ion-input
+            formControlName="specialization"
+            [label]="'specialization' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+          />
+          <ion-input
+            formControlName="gpa"
+            label="GPA"
+            labelPlacement="stacked"
+            fill="outline"
+          />
+          <ion-button fill="clear" color="danger" (click)="education.removeAt(i)">{{ 'removeEntry' | translate }}</ion-button>
+        </fieldset>
+      }
+    </div>
+    <ion-button fill="outline" (click)="addEducation()">{{ 'addSchool' | translate }}</ion-button>
+
+    <h2>{{ 'experience' | translate }}</h2>
+
+    <ion-textarea
+      formControlName="experience"
+      [label]="'partTimeExperience' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [autoGrow]="true"
+      [rows]="4"
+    />
+
+    <h2>{{ 'activities' | translate }}</h2>
+    <p>{{ 'activitiesHelp' | translate }}</p>
+    <div formArrayName="projects">
+      @for (group of projects.controls; track group; let i = $index) {
+        <fieldset class="entry" [formGroupName]="i">
+          <legend>{{ 'entry' | translate }} {{ i + 1 }}</legend>
+          <ion-input
+            formControlName="name"
+            [label]="'activityName' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+          />
+          <ion-input
+            formControlName="date"
+            [label]="'period' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+          />
+          <ion-input
+            formControlName="role"
+            [label]="'role' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+          />
+          <ion-textarea
+            formControlName="description"
+            [label]="'description' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+            [autoGrow]="true"
+            [rows]="2"
+          />
+          <ion-input
+            formControlName="tech"
+            [label]="'skills' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+          />
+          <ion-input
+            formControlName="status"
+            [label]="'results' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+          />
+          <ion-input
+            formControlName="link"
+            [label]="'projectLink' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+            type="url"
+            [errorText]="'invalidWebLink' | translate"
+          />
+          <ion-button fill="clear" color="danger" (click)="projects.removeAt(i)">{{ 'removeEntry' | translate }}</ion-button>
+        </fieldset>
+      }
+    </div>
+    <ion-button fill="outline" (click)="addProject()">{{ 'addActivity' | translate }}</ion-button>
+
+    <h2>{{ 'cvFile' | translate }}</h2>
+
+    <ion-input
+      formControlName="cvUrl"
+      [label]="'cvLink' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      type="url"
+      [helperText]="'cvLinkHelp' | translate"
+      [errorText]="'invalidCvLink' | translate"
+    />
+
+    <h2>{{ 'availability' | translate }}</h2>
+    @for (day of days; track day) {
+      <fieldset>
+        <legend>{{ day | label }}</legend>
+        @for (shift of shifts; track shift) {
+          <ion-checkbox
+            labelPlacement="end"
+            [checked]="availability().includes(day + '-' + shift)"
+            (ionChange)="toggle(day + '-' + shift, $event.detail.checked)"
+          >
+            {{ shift | label }}
+          </ion-checkbox>
+        }
+      </fieldset>
+    }
+
+    <ion-button type="submit" expand="block" [disabled]="saving()">
+      @if (saving()) {
+        <ion-spinner name="crescent" [attr.aria-label]="'saving' | translate" />
+      } @else {
+        {{ 'saveProfile' | translate }}
+      }
+    </ion-button>
+    <ion-button expand="block" fill="outline" [disabled]="saving()" (click)="cancel()">
+      {{ 'cancel' | translate }}
+    </ion-button>
+  </form>
+}

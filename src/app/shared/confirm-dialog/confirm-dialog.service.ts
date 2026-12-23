@@ -1,3 +1,4 @@
+import { TranslateService } from '@ngx-translate/core';
 import { inject, Service } from '@angular/core';
 import { AlertController } from '@ionic/angular';
 
@@ -15,14 +16,16 @@ export interface ConfirmOptions {
 export class ConfirmDialogService {
   private readonly alerts = inject(AlertController);
 
+  private readonly translate = inject(TranslateService);
+
   async confirm(options: ConfirmOptions): Promise<boolean> {
     const alert = await this.alerts.create({
-      header: options.header,
-      message: options.message,
+      header: this.translate.instant(options.header),
+      message: this.translate.instant(options.message),
       buttons: [
-        { text: options.cancelText ?? 'Hủy', role: 'cancel' },
+        { text: this.translate.instant(options.cancelText ?? 'cancel'), role: 'cancel' },
         {
-          text: options.confirmText ?? 'Đồng ý',
+          text: this.translate.instant(options.confirmText ?? 'agree'),
           role: 'confirm',
           cssClass: options.destructive ? 'alert-button-danger' : undefined,
         },
@@ -33,14 +36,21 @@ export class ConfirmDialogService {
     return role === 'confirm';
   }
 
-  /** Hộp nhập một đoạn chữ. Trả về null nếu người dùng hủy. */
+  /** Hộp nhập một đoạn chữ. Các tham số là khóa dịch. Trả về null nếu người dùng hủy. */
   async prompt(header: string, placeholder: string, confirmText: string): Promise<string | null> {
     const alert = await this.alerts.create({
-      header,
-      inputs: [{ name: 'text', type: 'textarea', placeholder, attributes: { maxlength: 300 } }],
+      header: this.translate.instant(header),
+      inputs: [
+        {
+          name: 'text',
+          type: 'textarea',
+          placeholder: this.translate.instant(placeholder),
+          attributes: { maxlength: 300 },
+        },
+      ],
       buttons: [
-        { text: 'Hủy', role: 'cancel' },
-        { text: confirmText, role: 'confirm' },
+        { text: this.translate.instant('cancel'), role: 'cancel' },
+        { text: this.translate.instant(confirmText), role: 'confirm' },
       ],
     });
     await alert.present();

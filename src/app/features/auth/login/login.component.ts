@@ -1,3 +1,4 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -12,7 +13,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [
+  imports: [TranslatePipe, 
     ReactiveFormsModule,
     RouterLink,
     IonContent,
@@ -22,53 +23,8 @@ import { AuthService } from '../../../core/auth/auth.service';
     IonSpinner,
   ],
   host: { class: 'ion-page' },
-  template: `
-    <ion-content>
-      <main>
-        <h1>Đăng nhập</h1>
-        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-          <ion-input
-            formControlName="email"
-            type="email"
-            autocomplete="email"
-            label="Email"
-            labelPlacement="stacked"
-            fill="outline"
-            errorText="Nhập đúng địa chỉ email"
-          />
-          <ion-input
-            formControlName="password"
-            type="password"
-            autocomplete="current-password"
-            label="Mật khẩu"
-            labelPlacement="stacked"
-            fill="outline"
-            errorText="Nhập mật khẩu"
-          >
-            <ion-input-password-toggle slot="end" />
-          </ion-input>
-          <ion-button type="submit" expand="block" [disabled]="loading()">
-            @if (loading()) {
-              <ion-spinner name="crescent" aria-label="Đang đăng nhập" />
-            } @else {
-              Đăng nhập
-            }
-          </ion-button>
-        </form>
-        <p>Chưa có tài khoản? <a routerLink="/register">Đăng ký</a></p>
-      </main>
-    </ion-content>
-  `,
-  styles: `
-    main {
-      max-width: 420px;
-      margin: 0 auto;
-      padding: 32px 16px;
-    }
-    ion-input {
-      margin-bottom: 16px;
-    }
-  `,
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.css',
 })
 export class Login {
   private readonly auth = inject(AuthService);

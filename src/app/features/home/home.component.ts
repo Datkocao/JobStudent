@@ -1,3 +1,4 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -10,25 +11,8 @@ import { injectAvailability } from '../profile/availability';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, JobCard, EmptyState, Skeleton],
-  template: `
-    <h1>Xin chào {{ user()?.fullName }}</h1>
-    <h2>Việc làm mới nhất</h2>
-
-    @if (loading()) {
-      <app-skeleton variant="card" [count]="3" />
-    } @else {
-      @for (job of jobs(); track job.id) {
-        <app-job-card [job]="job" [availability]="availability()" />
-      } @empty {
-        <app-empty-state
-          title="Chưa có việc làm"
-          message="Khi có tin tuyển dụng mới, chúng sẽ hiện ở đây."
-        />
-      }
-    }
-    <p><a routerLink="/jobs">Xem tất cả việc làm</a></p>
-  `,
+  imports: [TranslatePipe, RouterLink, JobCard, EmptyState, Skeleton],
+  templateUrl: './home.component.html',
 })
 export class Home {
   private readonly jobService = inject(JobService);

@@ -1,0 +1,13 @@
+ion-toolbar {
+  --border-width: 0 0 1px;
+  --border-color: var(--app-line);
+}
+ion-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+@media (min-width: 768px) {
+  ion-buttons[slot='start'] {
+    display: none;
+  }
+}

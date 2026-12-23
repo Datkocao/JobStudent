@@ -1,3 +1,4 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, inject, signal } from '@angular/core';
 import { IonButton } from '@ionic/angular';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -10,23 +11,8 @@ import { JobService } from '../job.service';
 
 @Component({
   selector: 'app-saved-jobs',
-  imports: [IonButton, JobCard, EmptyState, Skeleton],
-  template: `
-    <h1>Tin đã lưu</h1>
-
-    @if (loading()) {
-      <app-skeleton variant="card" [count]="3" />
-    } @else if (jobs() === null) {
-      <app-empty-state title="Không tải được danh sách" message="Vui lòng thử lại." />
-      <ion-button expand="block" (click)="load()">Thử lại</ion-button>
-    } @else {
-      @for (job of jobs(); track job.id) {
-        <app-job-card [job]="job" />
-      } @empty {
-        <app-empty-state title="Chưa lưu tin nào" message="Bấm Lưu tin ở trang chi tiết." />
-      }
-    }
-  `,
+  imports: [TranslatePipe, IonButton, JobCard, EmptyState, Skeleton],
+  templateUrl: './saved-jobs.component.html',
 })
 export class SavedJobs {
   private readonly jobService = inject(JobService);

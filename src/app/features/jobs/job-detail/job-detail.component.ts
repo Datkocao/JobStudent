@@ -1,3 +1,5 @@
+import { LabelPipe } from '../../../shared/i18n/label.pipe';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular';
@@ -11,105 +13,14 @@ import { ToastService } from '../../../shared/toast/toast.service';
 import { ApplicationService } from '../../applications/application.service';
 import { injectAvailability } from '../../profile/availability';
 import { ProfileService } from '../../profile/profile.service';
-import { formatArea, formatDate, formatSalary } from '../job-format';
+import { formatArea, formatDate } from '../job-format';
 import { JobService } from '../job.service';
 
 @Component({
   selector: 'app-job-detail',
-  imports: [RouterLink, IonButton, EmptyState, Skeleton],
-  template: `
-    <a routerLink="/jobs">← Danh sách việc làm</a>
-
-    @if (loading()) {
-      <app-skeleton [count]="6" />
-    } @else if (job(); as job) {
-      <h1>{{ job.title }}</h1>
-      @if (job.verified) {
-        <p><strong>✓ Nhà tuyển dụng đã xác thực</strong></p>
-      }
-      @if (isOwner()) {
-        <ion-button [routerLink]="['/jobs', job.id, 'edit']">Sửa tin</ion-button>
-        <ion-button [routerLink]="['/jobs', job.id, 'applicants']">
-          Ứng viên ({{ applicantCount() }})
-        </ion-button>
-        @if (!job.closed) {
-          <ion-button color="danger" [disabled]="busy()" (click)="close(job)">Đóng tin</ion-button>
-        }
-      }
-      @if (job.closed) {
-        <p role="status"><strong>Tin đã đóng</strong></p>
-      } @else if (!isOpenDate()) {
-        <p role="status"><strong>Tin đã hết hạn</strong></p>
-      } @else if (slots() === 0) {
-        <p role="status"><strong>Đã đủ người</strong></p>
-      }
-      @if (matches().length) {
-        <p><strong>Khớp lịch rảnh: {{ matches().join(', ') }}</strong></p>
-      }
-      <dl>
-        <dt>Lương</dt>
-        <dd>{{ formatSalary(job.salary) }}</dd>
-        <dt>Khu vực</dt>
-        <dd>{{ formatArea(job.area, job.province) }}</dd>
-        <dt>Loại việc</dt>
-        <dd>{{ job.type }}</dd>
-        <dt>Ca làm</dt>
-        <dd>{{ job.shifts.join(', ') }}</dd>
-        <dt>Còn tuyển</dt>
-        <dd>{{ slots() }} / {{ job.quantity }}</dd>
-        <dt>Hạn nộp</dt>
-        <dd>{{ formatDate(job.deadline) }}</dd>
-      </dl>
-      <h2>Mô tả</h2>
-      <p>{{ job.description }}</p>
-      <h2>Yêu cầu</h2>
-      <p>{{ job.requirements }}</p>
-      @if (job.companyName) {
-        <h2>Liên hệ</h2>
-        <p>{{ job.companyName }}</p>
-        <p>{{ job.companyAddress }}</p>
-        <p><a [href]="'tel:' + job.contactPhone">{{ job.contactPhone }}</a></p>
-        <p><a [href]="'mailto:' + job.contactEmail">{{ job.contactEmail }}</a></p>
-      }
-
-      @if (isStudent()) {
-        <ion-button fill="outline" [disabled]="busy()" (click)="toggleSaved(job)">
-          {{ saved() ? 'Bỏ lưu' : 'Lưu tin' }}
-        </ion-button>
-        @if (application() === undefined) {
-          <p role="status">Đang kiểm tra đơn của bạn…</p>
-        } @else if (application()?.status === 'accepted') {
-          <p><strong>Bạn đã được nhận.</strong> {{ application()?.message }}</p>
-          <ion-button routerLink="/applications" expand="block">Xem đơn của tôi</ion-button>
-        } @else if (application()?.status === 'pending') {
-          <p>Đơn của bạn đang chờ duyệt.</p>
-          <ion-button routerLink="/applications" expand="block">Xem đơn của tôi</ion-button>
-        } @else if (isOpen()) {
-          <ion-button expand="block" [disabled]="busy()" (click)="apply(job)">
-            {{ application() ? 'Nộp lại' : 'Ứng tuyển' }}
-          </ion-button>
-        }
-      }
-    } @else {
-      <app-empty-state title="Không tìm thấy tin" message="Tin này không còn hoặc chưa tải được." />
-    }
-  `,
-  styles: `
-    dl {
-      display: grid;
-      grid-template-columns: max-content 1fr;
-      gap: 8px 16px;
-    }
-    dt {
-      font-weight: 600;
-    }
-    dd {
-      margin: 0;
-    }
-    p {
-      white-space: pre-line;
-    }
-  `,
+  imports: [LabelPipe, TranslatePipe, RouterLink, IonButton, EmptyState, Skeleton],
+  templateUrl: './job-detail.component.html',
+  styleUrl: './job-detail.component.css',
 })
 export class JobDetail {
   private readonly jobService = inject(JobService);
@@ -119,8 +30,8 @@ export class JobDetail {
   private readonly router = inject(Router);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly toast = inject(ToastService);
+  private readonly translate = inject(TranslateService);
 
-  protected readonly formatSalary = formatSalary;
   protected readonly formatDate = formatDate;
   protected readonly formatArea = formatArea;
   protected readonly availability = injectAvailability();
@@ -161,10 +72,10 @@ export class JobDetail {
     }
     if (this.application()?.status === 'rejected') {
       const again = await this.confirmDialog.confirm({
-        header: 'Nộp lại?',
-        message: 'Bạn đã bị từ chối tin này, vẫn nộp lại?',
-        confirmText: 'Có',
-        cancelText: 'Không',
+        header: 'reapplyConfirm',
+        message: 'reapplyMessage',
+        confirmText: 'yes',
+        cancelText: 'no',
       });
       if (!again) {
         return;
@@ -178,10 +89,9 @@ export class JobDetail {
         return;
       }
       const edit = await this.confirmDialog.confirm({
-        header: 'Hồ sơ chưa đủ',
-        message:
-          'Cần họ tên, số điện thoại và ít nhất một trong: kỹ năng, kinh nghiệm, học vấn, hoạt động tiêu biểu, link CV.',
-        confirmText: 'Hoàn thiện hồ sơ',
+        header: 'profileIncomplete',
+        message: 'profileIncompleteMessage',
+        confirmText: 'completeProfile',
       });
       if (edit) {
         await this.router.navigateByUrl('/profile?sua=1');
@@ -189,17 +99,23 @@ export class JobDetail {
       return;
     }
     const send = await this.confirmDialog.confirm({
-      header: 'Gửi CV này?',
+      header: 'sendCvConfirm',
       message: [
         `${profile.fullName} - ${profile.phone}.`,
-        `Kỹ năng: ${profile.skills.join(', ') || 'chưa có'}.`,
-        `Kinh nghiệm: ${profile.experience || 'chưa có'}.`,
-        `Link CV: ${profile.cvUrl ? 'có' : 'chưa có'}.`,
+        this.translate.instant('cvSummarySkills', {
+          value: profile.skills.join(', ') || this.translate.instant('noValue'),
+        }),
+        this.translate.instant('cvSummaryExperience', {
+          value: profile.experience || this.translate.instant('noValue'),
+        }),
+        this.translate.instant('cvSummaryCvLink', {
+          value: this.translate.instant(profile.cvUrl ? 'hasValue' : 'noValue'),
+        }),
       ].join(' '),
-      confirmText: 'Gửi',
+      confirmText: 'send',
     });
     if (send && (await this.applications.submit(job, user.uid, { ...profile, email: user.email }))) {
-      void this.toast.success('Đã nộp đơn');
+      void this.toast.success('applicationSubmitted');
       this.application.set(await this.applications.find(job.id, user.uid));
     }
     this.busy.set(false);
@@ -220,9 +136,9 @@ export class JobDetail {
 
   protected async close(job: Job): Promise<void> {
     const confirmed = await this.confirmDialog.confirm({
-      header: 'Đóng tin tuyển dụng?',
-      message: 'Tin sẽ ẩn khỏi danh sách và không nhận đơn mới.',
-      confirmText: 'Đóng tin',
+      header: 'closeJobConfirm',
+      message: 'closeJobMessage',
+      confirmText: 'closeJob',
       destructive: true,
     });
     if (!confirmed) {
@@ -230,7 +146,7 @@ export class JobDetail {
     }
     this.busy.set(true);
     if (await this.jobService.close(job.id)) {
-      void this.toast.success('Đã đóng tin');
+      void this.toast.success('jobClosedToast');
       this.job.set({ ...job, closed: true });
     }
     this.busy.set(false);

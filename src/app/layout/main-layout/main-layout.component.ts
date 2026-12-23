@@ -9,28 +9,7 @@ import { Sidebar } from '../sidebar/sidebar.component';
 @Component({
   selector: 'app-main-layout',
   imports: [IonSplitPane, IonMenu, IonContent, RouterOutlet, Sidebar, Header, Footer],
-  template: `
-    <ion-split-pane contentId="main-content" when="md">
-      <ion-menu contentId="main-content">
-        <app-sidebar />
-      </ion-menu>
-      <div class="ion-page" id="main-content">
-        <app-header />
-        <ion-content #content>
-          <main>
-            <router-outlet (activate)="content.scrollToTop()" />
-          </main>
-        </ion-content>
-        <app-footer />
-      </div>
-    </ion-split-pane>
-  `,
-  styles: `
-    main {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-  `,
+  templateUrl: './main-layout.component.html',
+  styleUrl: './main-layout.component.css',
 })
 export class MainLayout {}

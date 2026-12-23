@@ -1,0 +1,32 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-inline-end: 1px solid var(--app-line);
+}
+.brand {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ion-color-primary);
+}
+ion-list {
+  background: transparent;
+  padding: 8px;
+}
+ion-item {
+  --background: transparent;
+  --border-radius: var(--app-radius);
+  margin-bottom: 4px;
+}
+ion-item.selected {
+  --color: var(--ion-color-primary);
+  --background: rgba(var(--ion-color-primary-rgb), 0.1);
+  font-weight: 600;
+}
+ion-item.selected ion-icon {
+  color: var(--ion-color-primary);
+}
+.account {
+  border-top: 1px solid var(--app-line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

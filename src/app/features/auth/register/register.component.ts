@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { TranslatePipe } from '@ngx-translate/core';
 import {
   AbstractControl,
   NonNullableFormBuilder,
@@ -30,7 +31,7 @@ function matchPassword(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-register',
-  imports: [
+  imports: [TranslatePipe, 
     ReactiveFormsModule,
     RouterLink,
     IonContent,
@@ -44,128 +45,8 @@ function matchPassword(control: AbstractControl): ValidationErrors | null {
     IonSpinner,
   ],
   host: { class: 'ion-page' },
-  template: `
-    <ion-content>
-      <main>
-        <h1>Đăng ký</h1>
-        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-          <p id="role-label">Bạn là</p>
-          <ion-segment formControlName="role" aria-labelledby="role-label">
-            <ion-segment-button value="student">
-              <ion-label>Sinh viên</ion-label>
-            </ion-segment-button>
-            <ion-segment-button value="employer">
-              <ion-label>Nhà tuyển dụng</ion-label>
-            </ion-segment-button>
-          </ion-segment>
-
-          <ion-input
-            formControlName="fullName"
-            autocomplete="name"
-            label="Họ tên"
-            labelPlacement="stacked"
-            fill="outline"
-            errorText="Nhập họ tên"
-          />
-          <ion-input
-            formControlName="phone"
-            type="tel"
-            autocomplete="tel"
-            label="Số điện thoại"
-            labelPlacement="stacked"
-            fill="outline"
-            errorText="Số điện thoại gồm 10 chữ số, bắt đầu bằng 0"
-          />
-          <ion-input
-            formControlName="email"
-            type="email"
-            autocomplete="email"
-            label="Email"
-            labelPlacement="stacked"
-            fill="outline"
-            errorText="Nhập đúng địa chỉ email"
-          />
-          @if (isEmployer()) {
-            <ion-input
-              formControlName="companyName"
-              label="Tên công ty hoặc cửa hàng"
-              labelPlacement="stacked"
-              fill="outline"
-              errorText="Nhập tên công ty"
-            />
-            <ion-input
-              formControlName="companyAddress"
-              label="Địa chỉ"
-              labelPlacement="stacked"
-              fill="outline"
-              errorText="Nhập địa chỉ"
-            />
-            <ion-checkbox formControlName="sameContact" labelPlacement="end">
-              Dùng số điện thoại và email ở trên làm liên hệ công ty
-            </ion-checkbox>
-            @if (!sameContact()) {
-              <ion-input
-                formControlName="contactPhone"
-                type="tel"
-                label="Số điện thoại công ty"
-                labelPlacement="stacked"
-                fill="outline"
-                errorText="Số điện thoại gồm 10 hoặc 11 chữ số, bắt đầu bằng 0"
-              />
-              <ion-input
-                formControlName="contactEmail"
-                type="email"
-                label="Email liên hệ của công ty"
-                labelPlacement="stacked"
-                fill="outline"
-                errorText="Nhập đúng địa chỉ email"
-              />
-            }
-          }
-          <ion-input
-            formControlName="password"
-            type="password"
-            autocomplete="new-password"
-            label="Mật khẩu"
-            labelPlacement="stacked"
-            fill="outline"
-            errorText="Mật khẩu cần ít nhất 6 ký tự"
-          >
-            <ion-input-password-toggle slot="end" />
-          </ion-input>
-          <ion-input
-            formControlName="confirmPassword"
-            type="password"
-            autocomplete="new-password"
-            label="Nhập lại mật khẩu"
-            labelPlacement="stacked"
-            fill="outline"
-            errorText="Mật khẩu nhập lại chưa khớp"
-          />
-          <ion-button type="submit" expand="block" [disabled]="loading()">
-            @if (loading()) {
-              <ion-spinner name="crescent" aria-label="Đang đăng ký" />
-            } @else {
-              Tạo tài khoản
-            }
-          </ion-button>
-        </form>
-        <p>Đã có tài khoản? <a routerLink="/login">Đăng nhập</a></p>
-      </main>
-    </ion-content>
-  `,
-  styles: `
-    main {
-      max-width: 420px;
-      margin: 0 auto;
-      padding: 32px 16px;
-    }
-    ion-segment,
-    ion-checkbox,
-    ion-input {
-      margin-bottom: 16px;
-    }
-  `,
+  templateUrl: './register.component.html',
+  styleUrl: './register.component.css',
 })
 export class Register {
   private readonly auth = inject(AuthService);

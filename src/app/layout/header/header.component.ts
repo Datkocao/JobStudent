@@ -1,5 +1,6 @@
-import { Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink } from '@angular/router';
 import {
   IonButton,
   IonButtons,
@@ -9,37 +10,52 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { personCircleOutline } from 'ionicons/icons';
+import { filter, map, startWith } from 'rxjs';
 
 @Component({
   selector: 'app-header',
   imports: [
-    IonHeader,
-    IonToolbar,
-    IonButtons,
     IonButton,
+    IonButtons,
+    IonHeader,
     IonIcon,
     IonMenuButton,
     IonTitle,
+    IonToolbar,
     RouterLink,
+    TranslatePipe,
   ],
-  template: `
-    <ion-header>
-      <ion-toolbar color="primary">
-        <ion-buttons slot="start">
-          <ion-menu-button aria-label="Mở menu" />
-        </ion-buttons>
-        <ion-title>{{ title() }}</ion-title>
-        <ion-buttons slot="end">
-          <ion-button routerLink="/account" aria-label="Tài khoản">
-            <ion-icon slot="icon-only" [icon]="accountIcon" />
-          </ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-  `,
+  templateUrl: './header.component.html',
+  styleUrl: './header.component.css',
 })
 export class Header {
-  readonly title = input('JobStudent');
+  private readonly router = inject(Router);
+  protected readonly translate = inject(TranslateService);
   protected readonly accountIcon = personCircleOutline;
+
+  protected toggleLang(): void {
+    const lang = this.translate.getCurrentLang() === 'en' ? 'vi' : 'en';
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    this.translate.use(lang);
+  }
+
+  /** Tiêu đề lấy từ `title` của route đang mở. */
+  protected readonly title = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      startWith(null),
+      map(() => pageTitle(this.router.routerState.snapshot.root)),
+    ),
+    { initialValue: 'appName' },
+  );
+}
+
+function pageTitle(route: ActivatedRouteSnapshot): string {
+  while (route.firstChild) {
+    route = route.firstChild;
+  }
+  return route.title ?? 'appName';
 }

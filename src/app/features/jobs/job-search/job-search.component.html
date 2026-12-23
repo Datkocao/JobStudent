@@ -1,0 +1,77 @@
+<ion-searchbar
+  [attr.aria-label]="'searchPlaceholder' | translate"
+  [placeholder]="'searchPlaceholder' | translate"
+  [debounce]="300"
+  [value]="filter().keyword"
+  (ionInput)="patch({ keyword: $event.detail.value ?? '' })"
+/>
+<ion-button fill="outline" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+  {{ 'filter' | translate }}{{ activeCount() ? ' (' + activeCount() + ')' : '' }}
+</ion-button>
+@if (activeCount() || filter().keyword) {
+  <ion-button fill="clear" (click)="clear()">{{ 'clearFilter' | translate }}</ion-button>
+}
+
+@if (open()) {
+  <div class="fields">
+    <ion-select
+      [label]="'jobType' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [cancelText]="'cancel' | translate"
+      [okText]="'select' | translate"
+      [value]="filter().type"
+      (ionChange)="patch({ type: $event.detail.value })"
+    >
+      <ion-select-option value="">{{ 'all' | translate }}</ion-select-option>
+      @for (type of types; track type) {
+        <ion-select-option [value]="type">{{ type | label }}</ion-select-option>
+      }
+    </ion-select>
+    <ion-select
+      [label]="'shift' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [cancelText]="'cancel' | translate"
+      [okText]="'select' | translate"
+      [multiple]="true"
+      [value]="filter().shifts"
+      (ionChange)="patch({ shifts: $event.detail.value })"
+    >
+      @for (shift of shifts; track shift) {
+        <ion-select-option [value]="shift">{{ shift | label }}</ion-select-option>
+      }
+    </ion-select>
+    <ion-select
+      [label]="'province' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [cancelText]="'cancel' | translate"
+      [okText]="'select' | translate"
+      [value]="filter().province"
+      (ionChange)="patch({ province: $event.detail.value })"
+    >
+      <ion-select-option value="">{{ 'all' | translate }}</ion-select-option>
+      @for (province of provinces; track province) {
+        <ion-select-option [value]="province">{{ province }}</ion-select-option>
+      }
+    </ion-select>
+    <ion-input
+      [label]="'areaDetail' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [debounce]="300"
+      [value]="filter().area"
+      (ionInput)="patch({ area: $event.detail.value ?? '' })"
+    />
+    <ion-input
+      [label]="'minSalary' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      inputmode="numeric"
+      [helperText]="'minSalaryHelp' | translate"
+      [value]="filter().minSalary?.toLocaleString('vi-VN') ?? ''"
+      (ionChange)="patch({ minSalary: toSalary($event.detail.value) })"
+    />
+  </div>
+}

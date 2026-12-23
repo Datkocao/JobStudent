@@ -9,6 +9,10 @@
 
 /* Màu chủ đạo của JobStudent */
 :root {
+  --app-line: #e1e5e1;
+  --app-radius: 10px;
+  --ion-toolbar-background: #ffffff;
+
   --ion-color-primary: #0f6b5c;
   --ion-color-primary-rgb: 15, 107, 92;
   --ion-color-primary-contrast: #ffffff;

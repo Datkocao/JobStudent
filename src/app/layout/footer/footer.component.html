@@ -1,0 +1,25 @@
+<ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <nav [attr.aria-label]="'quickNav' | translate">
+      @for (item of items(); track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+        >
+          <ion-icon aria-hidden="true" [icon]="item.icon" />
+          <span>{{ item.label | translate }}</span>
+          @if (badges.countFor(item.path); as count) {
+            <ion-badge
+              color="danger"
+              [attr.aria-label]="'newItemsCount' | translate: { count }"
+            >
+              {{ count }}
+            </ion-badge>
+          }
+        </a>
+      }
+    </nav>
+  </ion-toolbar>
+</ion-footer>

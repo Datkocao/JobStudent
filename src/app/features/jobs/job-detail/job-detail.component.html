@@ -1,0 +1,85 @@
+<a routerLink="/jobs">← {{ 'backToJobs' | translate }}</a>
+
+@if (loading()) {
+  <app-skeleton [count]="6" />
+} @else if (job(); as job) {
+  <h1>{{ job.title }}</h1>
+  @if (job.verified) {
+    <p><strong>✓ {{ 'verifiedEmployer' | translate }}</strong></p>
+  }
+  @if (isOwner()) {
+    <ion-button [routerLink]="['/jobs', job.id, 'edit']">{{ 'editJob' | translate }}</ion-button>
+    <ion-button [routerLink]="['/jobs', job.id, 'applicants']">
+      {{ 'applicants' | translate: { count: applicantCount() } }}
+    </ion-button>
+    @if (!job.closed) {
+      <ion-button color="danger" [disabled]="busy()" (click)="close(job)">
+        {{ 'closeJob' | translate }}
+      </ion-button>
+    }
+  }
+  @if (job.closed) {
+    <p role="status"><strong>{{ 'jobClosedNotice' | translate }}</strong></p>
+  } @else if (!isOpenDate()) {
+    <p role="status"><strong>{{ 'jobExpiredNotice' | translate }}</strong></p>
+  } @else if (slots() === 0) {
+    <p role="status"><strong>{{ 'jobFullNotice' | translate }}</strong></p>
+  }
+  @if (matches().length) {
+    <p>
+      <strong>{{ 'matchesAvailability' | translate: { shifts: (matches() | label) } }}</strong>
+    </p>
+  }
+  <dl>
+    <dt>{{ 'salary' | translate }}</dt>
+    <dd>{{ 'salaryPerHour' | translate: { amount: job.salary.toLocaleString('vi-VN') } }}</dd>
+    <dt>{{ 'area' | translate }}</dt>
+    <dd>{{ formatArea(job.area, job.province) }}</dd>
+    <dt>{{ 'jobType' | translate }}</dt>
+    <dd>{{ job.type | label }}</dd>
+    <dt>{{ 'shift' | translate }}</dt>
+    <dd>{{ job.shifts | label }}</dd>
+    <dt>{{ 'remainingSlots' | translate }}</dt>
+    <dd>
+      {{ 'slotsLeft' | translate: { left: slots(), total: job.quantity } }}
+    </dd>
+    <dt>{{ 'deadline' | translate }}</dt>
+    <dd>{{ formatDate(job.deadline) }}</dd>
+  </dl>
+  <h2>{{ 'description' | translate }}</h2>
+  <p>{{ job.description }}</p>
+  <h2>{{ 'requirements' | translate }}</h2>
+  <p>{{ job.requirements }}</p>
+  @if (job.companyName) {
+    <h2>{{ 'contact' | translate }}</h2>
+    <p>{{ job.companyName }}</p>
+    <p>{{ job.companyAddress }}</p>
+    <p><a [href]="'tel:' + job.contactPhone">{{ job.contactPhone }}</a></p>
+    <p><a [href]="'mailto:' + job.contactEmail">{{ job.contactEmail }}</a></p>
+  }
+
+  @if (isStudent()) {
+    <ion-button fill="outline" [disabled]="busy()" (click)="toggleSaved(job)">
+      {{ (saved() ? 'unsaveJob' : 'saveJob') | translate }}
+    </ion-button>
+    @if (application() === undefined) {
+      <p role="status">{{ 'checkingApplication' | translate }}</p>
+    } @else if (application()?.status === 'accepted') {
+      <p><strong>{{ 'acceptedNotice' | translate }}</strong> {{ application()?.message }}</p>
+      <ion-button routerLink="/applications" expand="block">
+        {{ 'viewMyApplications' | translate }}
+      </ion-button>
+    } @else if (application()?.status === 'pending') {
+      <p>{{ 'pendingNotice' | translate }}</p>
+      <ion-button routerLink="/applications" expand="block">
+        {{ 'viewMyApplications' | translate }}
+      </ion-button>
+    } @else if (isOpen()) {
+      <ion-button expand="block" [disabled]="busy()" (click)="apply(job)">
+        {{ (application() ? 'reapply' : 'apply') | translate }}
+      </ion-button>
+    }
+  }
+} @else {
+  <app-empty-state title="jobNotFound" message="jobNotFoundMessage" />
+}

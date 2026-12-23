@@ -1,3 +1,4 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular';
@@ -15,34 +16,8 @@ import { JobService } from '../job.service';
 
 @Component({
   selector: 'app-job-list',
-  imports: [IonButton, RouterLink, JobCard, JobSearch, EmptyState, Pagination, Skeleton],
-  template: `
-    <h1>Việc làm</h1>
-    @if (isEmployer()) {
-      <ion-button routerLink="/jobs/post" expand="block">Đăng tin mới</ion-button>
-    }
-    <app-job-search [filter]="filter()" (filterChange)="applyFilter($event)" />
-
-    @if (loading()) {
-      <app-skeleton variant="card" [count]="3" />
-    } @else if (jobs() === null) {
-      <app-empty-state title="Không tải được danh sách" message="Vui lòng thử lại." />
-      <ion-button expand="block" (click)="load()">Thử lại</ion-button>
-    } @else {
-      <p role="status">{{ result().total }} việc làm</p>
-      @for (job of result().items; track job.id) {
-        <app-job-card [job]="job" [availability]="availability()" />
-      } @empty {
-        <app-empty-state
-          title="Không có việc làm phù hợp"
-          message="Thử đổi từ khóa hoặc bỏ bớt điều kiện lọc."
-        />
-      }
-      @if (result().total > pageSize) {
-        <app-pagination [(page)]="page" [total]="result().total" [pageSize]="pageSize" />
-      }
-    }
-  `,
+  imports: [TranslatePipe, IonButton, RouterLink, JobCard, JobSearch, EmptyState, Pagination, Skeleton],
+  templateUrl: './job-list.component.html',
 })
 export class JobList {
   private readonly jobService = inject(JobService);

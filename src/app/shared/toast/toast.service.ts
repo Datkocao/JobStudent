@@ -1,3 +1,4 @@
+import { TranslateService } from '@ngx-translate/core';
 import { inject, Service } from '@angular/core';
 import { ToastController } from '@ionic/angular';
 import { closeOutline } from 'ionicons/icons';
@@ -15,6 +16,8 @@ const COLORS: Record<ToastKind, string> = {
 export class ToastService {
   private readonly controller = inject(ToastController);
 
+  private readonly translate = inject(TranslateService);
+
   success(message: string): Promise<void> {
     return this.show(message, 'success');
   }
@@ -29,11 +32,11 @@ export class ToastService {
 
   private async show(message: string, kind: ToastKind): Promise<void> {
     const toast = await this.controller.create({
-      message,
+      message: this.translate.instant(message),
       color: COLORS[kind],
       position: 'top',
       duration: kind === 'error' ? 4500 : 2500,
-      buttons: [{ icon: closeOutline, role: 'cancel', htmlAttributes: { 'aria-label': 'Đóng' } }],
+      buttons: [{ icon: closeOutline, role: 'cancel', htmlAttributes: { 'aria-label': this.translate.instant('close') } }],
     });
     await toast.present();
   }

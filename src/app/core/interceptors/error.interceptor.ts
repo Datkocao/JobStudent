@@ -20,14 +20,14 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 function messageFor(status: number): string {
   switch (status) {
     case 0:
-      return 'Không có kết nối mạng. Vui lòng kiểm tra lại.';
+      return 'errorNetwork';
     case 401:
-      return 'Phiên đăng nhập đã hết hạn.';
+      return 'errorSessionExpired';
     case 403:
-      return 'Bạn không có quyền thực hiện thao tác này.';
+      return 'errorForbidden';
     case 404:
-      return 'Không tìm thấy dữ liệu.';
+      return 'errorNotFound';
     default:
-      return status >= 500 ? 'Máy chủ đang gặp sự cố, vui lòng thử lại sau.' : 'Đã có lỗi xảy ra.';
+      return status >= 500 ? 'errorServer' : 'errorGeneric';
   }
 }

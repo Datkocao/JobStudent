@@ -26,10 +26,20 @@ import { Sidebar } from '../sidebar/sidebar.component';
     </ion-split-pane>
   `,
   styles: `
+    ion-split-pane {
+      --side-width: 256px;
+      --side-min-width: 256px;
+      --border: 0;
+    }
     main {
       max-width: 960px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 24px 16px 48px;
+    }
+    @media (min-width: 768px) {
+      main {
+        padding-inline: 32px;
+      }
     }
   `,
 })

@@ -1,12 +1,6 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, inject, signal } from '@angular/core';
-import {
-  AbstractControl,
-  FormGroupDirective,
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
+import { AbstractControl, FormGroupDirective, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IonButton, IonInput, IonInputPasswordToggle } from '@ionic/angular';
 import { AuthService } from '../../core/auth/auth.service';
@@ -19,68 +13,75 @@ function matchNext(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-account',
-  imports: [ReactiveFormsModule, IonButton, IonInput, IonInputPasswordToggle],
+  imports: [TranslatePipe, ReactiveFormsModule, IonButton, IonInput, IonInputPasswordToggle],
   template: `
-    <h1>Tài khoản</h1>
-    <p>{{ user?.email }} · {{ isEmployer ? 'Nhà tuyển dụng' : 'Sinh viên' }}</p>
+    <h1>{{ 'account' | translate }}</h1>
+    <p>
+      {{ user?.email }} ·
+      {{ (isEmployer ? 'employer' : 'student') | translate }}
+    </p>
 
     <form [formGroup]="infoForm" (ngSubmit)="saveInfo()" novalidate>
-      <h2>Thông tin cá nhân</h2>
+      <h2>{{ 'personalInfo' | translate }}</h2>
       <ion-input
         formControlName="fullName"
         autocomplete="name"
-        label="Họ tên"
+        [label]="'fullName' | translate"
         labelPlacement="stacked"
         fill="outline"
-        errorText="Nhập họ tên"
+        [errorText]="'fullNameRequired' | translate"
       />
       <ion-input
         formControlName="phone"
         type="tel"
         autocomplete="tel"
-        label="Số điện thoại"
+        [label]="'phone' | translate"
         labelPlacement="stacked"
         fill="outline"
-        errorText="Số điện thoại gồm 10 chữ số, bắt đầu bằng 0"
+        [errorText]="'invalidPhone' | translate"
       />
-      <ion-button type="submit" expand="block" [disabled]="busy()">Lưu thông tin</ion-button>
+      <ion-button type="submit" expand="block" [disabled]="busy()">
+        {{ 'saveInfo' | translate }}
+      </ion-button>
     </form>
 
     @if (isEmployer) {
       <form [formGroup]="companyForm" (ngSubmit)="saveCompany()" novalidate>
-        <h2>Công ty</h2>
-        <p>Thay đổi ở đây áp dụng cho tin đăng sau. Tin cũ cần mở "Sửa tin" và lưu lại.</p>
+        <h2>{{ 'company' | translate }}</h2>
+        <p>{{ 'companyHelp' | translate }}</p>
         <ion-input
           formControlName="companyName"
-          label="Tên công ty hoặc cửa hàng"
+          [label]="'companyName' | translate"
           labelPlacement="stacked"
           fill="outline"
-          errorText="Nhập tên công ty"
+          [errorText]="'companyNameRequired' | translate"
         />
         <ion-input
           formControlName="companyAddress"
-          label="Địa chỉ"
+          [label]="'companyAddress' | translate"
           labelPlacement="stacked"
           fill="outline"
-          errorText="Nhập địa chỉ"
+          [errorText]="'companyAddressRequired' | translate"
         />
         <ion-input
           formControlName="contactPhone"
           type="tel"
-          label="Số điện thoại công ty"
+          [label]="'companyPhone' | translate"
           labelPlacement="stacked"
           fill="outline"
-          errorText="Số điện thoại gồm 10 hoặc 11 chữ số, bắt đầu bằng 0"
+          [errorText]="'invalidCompanyPhone' | translate"
         />
         <ion-input
           formControlName="contactEmail"
           type="email"
-          label="Email liên hệ"
+          [label]="'companyEmail' | translate"
           labelPlacement="stacked"
           fill="outline"
-          errorText="Nhập đúng địa chỉ email"
+          [errorText]="'invalidEmailInput' | translate"
         />
-        <ion-button type="submit" expand="block" [disabled]="busy()">Lưu công ty</ion-button>
+        <ion-button type="submit" expand="block" [disabled]="busy()">
+          {{ 'saveCompany' | translate }}
+        </ion-button>
       </form>
     }
 
@@ -90,15 +91,15 @@ function matchNext(control: AbstractControl): ValidationErrors | null {
       (ngSubmit)="changePassword(passwordDirective)"
       novalidate
     >
-      <h2>Đổi mật khẩu</h2>
+      <h2>{{ 'changePassword' | translate }}</h2>
       <ion-input
         formControlName="current"
         type="password"
         autocomplete="current-password"
-        label="Mật khẩu hiện tại"
+        [label]="'currentPassword' | translate"
         labelPlacement="stacked"
         fill="outline"
-        errorText="Nhập mật khẩu hiện tại"
+        [errorText]="'currentPasswordRequired' | translate"
       >
         <ion-input-password-toggle slot="end" />
       </ion-input>
@@ -106,10 +107,10 @@ function matchNext(control: AbstractControl): ValidationErrors | null {
         formControlName="next"
         type="password"
         autocomplete="new-password"
-        label="Mật khẩu mới"
+        [label]="'newPassword' | translate"
         labelPlacement="stacked"
         fill="outline"
-        errorText="Mật khẩu cần ít nhất 6 ký tự"
+        [errorText]="'passwordTooShort' | translate"
       >
         <ion-input-password-toggle slot="end" />
       </ion-input>
@@ -117,16 +118,18 @@ function matchNext(control: AbstractControl): ValidationErrors | null {
         formControlName="confirm"
         type="password"
         autocomplete="new-password"
-        label="Nhập lại mật khẩu mới"
+        [label]="'confirmNewPassword' | translate"
         labelPlacement="stacked"
         fill="outline"
-        errorText="Mật khẩu nhập lại chưa khớp"
+        [errorText]="'passwordMismatch' | translate"
       />
-      <ion-button type="submit" expand="block" [disabled]="busy()">Đổi mật khẩu</ion-button>
+      <ion-button type="submit" expand="block" [disabled]="busy()">
+        {{ 'changePassword' | translate }}
+      </ion-button>
     </form>
 
     <ion-button expand="block" fill="outline" color="danger" (click)="logout()">
-      Đăng xuất
+      {{ 'logout' | translate }}
     </ion-button>
   `,
   styles: `
@@ -188,7 +191,7 @@ export class Account {
     this.busy.set(true);
     if (await this.profiles.saveContact(this.user.uid, fullName.trim(), phone)) {
       this.auth.patchUser({ fullName: fullName.trim(), phone });
-      void this.toast.success('Đã lưu thông tin');
+      void this.toast.success('infoSaved');
     }
     this.busy.set(false);
   }
@@ -208,7 +211,7 @@ export class Account {
     this.busy.set(true);
     if (await this.profiles.saveCompany(this.user.uid, company)) {
       this.auth.patchUser({ company });
-      void this.toast.success('Đã lưu thông tin công ty');
+      void this.toast.success('companySaved');
     }
     this.busy.set(false);
   }
@@ -223,7 +226,7 @@ export class Account {
     if (await this.auth.changePassword(current, next)) {
       // Xóa cả trạng thái "đã gửi" để các ô trống không báo lỗi.
       directive.resetForm();
-      void this.toast.success('Đã đổi mật khẩu');
+      void this.toast.success('passwordChanged');
     }
     this.busy.set(false);
   }

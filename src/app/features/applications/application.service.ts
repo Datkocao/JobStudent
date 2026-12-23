@@ -99,11 +99,11 @@ export class ApplicationService {
         const job = (await transaction.get(jobRef)).data();
         const current = (await transaction.get(this.ref(application.id))).data();
         if (!job || current?.['status'] !== expected) {
-          return 'Đơn đã thay đổi. Hãy tải lại trang.';
+          return 'applicationChanged';
         }
         const count = (job['acceptedCount'] ?? 0) + step;
         if (count > job['quantity']) {
-          return 'Tin đã đủ người.';
+          return 'jobFullError';
         }
         transaction.update(jobRef, { acceptedCount: count });
         transaction.update(this.ref(application.id), { status, message });

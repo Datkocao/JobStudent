@@ -1,4 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { IonSkeletonText } from '@ionic/angular';
 
 export type SkeletonVariant = 'text' | 'list' | 'card';
@@ -7,7 +8,7 @@ export type SkeletonVariant = 'text' | 'list' | 'card';
 @Component({
   selector: 'app-skeleton',
   imports: [IonSkeletonText],
-  host: { role: 'status', 'aria-label': 'Đang tải' },
+  host: { role: 'status', '[attr.aria-label]': "translate.instant('loading')" },
   template: `
     @for (row of rows(); track row) {
       @switch (variant()) {
@@ -72,6 +73,7 @@ export type SkeletonVariant = 'text' | 'list' | 'card';
   `,
 })
 export class Skeleton {
+  protected readonly translate = inject(TranslateService);
   readonly variant = input<SkeletonVariant>('text');
   readonly count = input(3);
 

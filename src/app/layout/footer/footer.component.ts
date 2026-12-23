@@ -1,3 +1,4 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { IonBadge, IonFooter, IonIcon, IonToolbar } from '@ionic/angular';
@@ -8,11 +9,11 @@ import { navItemsFor } from '../nav-items';
 /** Thanh điều hướng dưới cùng, chỉ hiện trên màn hình nhỏ (màn hình rộng đã có sidebar). */
 @Component({
   selector: 'app-footer',
-  imports: [IonBadge, IonFooter, IonToolbar, IonIcon, RouterLink, RouterLinkActive],
+  imports: [TranslatePipe, IonBadge, IonFooter, IonToolbar, IonIcon, RouterLink, RouterLinkActive],
   template: `
-    <ion-footer>
+    <ion-footer class="ion-no-border">
       <ion-toolbar>
-        <nav aria-label="Điều hướng nhanh">
+        <nav [attr.aria-label]="'quickNav' | translate">
           @for (item of items(); track item.path) {
             <a
               [routerLink]="item.path"
@@ -21,9 +22,12 @@ import { navItemsFor } from '../nav-items';
               [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
             >
               <ion-icon aria-hidden="true" [icon]="item.icon" />
-              <span>{{ item.label }}</span>
+              <span>{{ item.label | translate }}</span>
               @if (badges.countFor(item.path); as count) {
-                <ion-badge color="danger" [attr.aria-label]="count + ' mục mới'">
+                <ion-badge
+                  color="danger"
+                  [attr.aria-label]="'newItemsCount' | translate: { count }"
+                >
                   {{ count }}
                 </ion-badge>
               }
@@ -39,6 +43,10 @@ import { navItemsFor } from '../nav-items';
         display: none;
       }
     }
+    ion-toolbar {
+      --border-width: 1px 0 0;
+      --border-color: var(--app-line);
+    }
     nav {
       display: flex;
     }
@@ -50,6 +58,7 @@ import { navItemsFor } from '../nav-items';
       align-items: center;
       gap: 2px;
       padding: 8px 4px;
+      min-height: 56px;
       font-size: 0.75rem;
       color: var(--ion-color-medium-shade);
       text-decoration: none;

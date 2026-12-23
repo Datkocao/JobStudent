@@ -1,3 +1,4 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -12,7 +13,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [
+  imports: [TranslatePipe, 
     ReactiveFormsModule,
     RouterLink,
     IonContent,
@@ -25,37 +26,37 @@ import { AuthService } from '../../../core/auth/auth.service';
   template: `
     <ion-content>
       <main>
-        <h1>Đăng nhập</h1>
+        <h1>{{ 'login' | translate }}</h1>
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
           <ion-input
             formControlName="email"
             type="email"
             autocomplete="email"
-            label="Email"
+            [label]="'email' | translate"
             labelPlacement="stacked"
             fill="outline"
-            errorText="Nhập đúng địa chỉ email"
+            [errorText]="'invalidEmailInput' | translate"
           />
           <ion-input
             formControlName="password"
             type="password"
             autocomplete="current-password"
-            label="Mật khẩu"
+            [label]="'password' | translate"
             labelPlacement="stacked"
             fill="outline"
-            errorText="Nhập mật khẩu"
+            [errorText]="'passwordRequired' | translate"
           >
             <ion-input-password-toggle slot="end" />
           </ion-input>
           <ion-button type="submit" expand="block" [disabled]="loading()">
             @if (loading()) {
-              <ion-spinner name="crescent" aria-label="Đang đăng nhập" />
+              <ion-spinner name="crescent" [attr.aria-label]="'signingIn' | translate" />
             } @else {
-              Đăng nhập
+              {{ 'login' | translate }}
             }
           </ion-button>
         </form>
-        <p>Chưa có tài khoản? <a routerLink="/register">Đăng ký</a></p>
+        <p>{{ 'noAccount' | translate }}<a routerLink="/register">{{ 'register' | translate }}</a></p>
       </main>
     </ion-content>
   `,

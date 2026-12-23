@@ -4,25 +4,25 @@ import { FirebaseError } from 'firebase/app';
 export function firebaseErrorMessage(error: unknown): string {
   switch (error instanceof FirebaseError ? error.code : '') {
     case 'auth/email-already-in-use':
-      return 'Email này đã được đăng ký.';
+      return 'errorEmailInUse';
     case 'auth/invalid-email':
-      return 'Email không hợp lệ.';
+      return 'errorInvalidEmail';
     case 'auth/weak-password':
-      return 'Mật khẩu quá yếu.';
+      return 'errorWeakPassword';
     case 'auth/invalid-credential':
     case 'auth/user-not-found':
     case 'auth/wrong-password':
-      return 'Email hoặc mật khẩu không đúng.';
+      return 'errorWrongCredential';
     case 'auth/too-many-requests':
-      return 'Bạn thử quá nhiều lần. Vui lòng đợi một lát.';
+      return 'errorTooManyRequests';
     case 'auth/network-request-failed':
     case 'unavailable':
-      return 'Không có kết nối mạng. Vui lòng kiểm tra lại.';
+      return 'errorNetwork';
     case 'auth/operation-not-allowed':
-      return 'Chưa bật đăng nhập bằng email trong Firebase Console.';
+      return 'errorEmailLoginDisabled';
     case 'permission-denied':
-      return 'Không có quyền truy cập dữ liệu. Hãy kiểm tra Security Rules.';
+      return 'errorPermissionDenied';
     default:
-      return 'Đã có lỗi xảy ra. Vui lòng thử lại.';
+      return 'errorUnknown';
   }
 }

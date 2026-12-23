@@ -1,3 +1,4 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular';
@@ -12,36 +13,44 @@ import { ApplicationService } from './application.service';
 
 @Component({
   selector: 'app-my-applications',
-  imports: [RouterLink, IonButton, EmptyState, Skeleton],
+  imports: [TranslatePipe, RouterLink, IonButton, EmptyState, Skeleton],
   template: `
-    <h1>Đơn của tôi</h1>
+    <h1>{{ 'myApplicationsTitle' | translate }}</h1>
 
     @if (loading()) {
       <app-skeleton [count]="5" />
     } @else if (items() === null) {
-      <app-empty-state title="Không tải được đơn" message="Vui lòng thử lại." />
-      <ion-button expand="block" (click)="load()">Thử lại</ion-button>
+      <app-empty-state title="applicationListError" message="pleaseRetry" />
+      <ion-button expand="block" (click)="load()">{{ 'retry' | translate }}</ion-button>
     } @else {
       @for (item of items(); track item.id) {
         <article>
           <h2><a [routerLink]="['/jobs', item.jobId]">{{ item.jobTitle }}</a></h2>
-          <p>{{ item.companyName }} · <strong>{{ labels[item.status] }}</strong></p>
+          <p>
+            {{ item.companyName }} ·
+            <strong>{{ labels[item.status] | translate }}</strong>
+          </p>
           @if (item.status === 'accepted') {
             @if (item.message) {
-              <p>Lời nhắn: {{ item.message }}</p>
+              <p>{{ 'messageLabel' | translate }} {{ item.message }}</p>
             }
-            <p>Liên hệ: <a [href]="'tel:' + item.contactPhone">{{ item.contactPhone }}</a></p>
+            <p>
+              {{ 'contactLabel' | translate }}
+              <a [href]="'tel:' + item.contactPhone">{{ item.contactPhone }}</a>
+            </p>
           }
           @if (item.status === 'pending') {
-            <ion-button [disabled]="busy()" (click)="updateCv(item)">Cập nhật đơn</ion-button>
+            <ion-button [disabled]="busy()" (click)="updateCv(item)">
+              {{ 'updateApplication' | translate }}
+            </ion-button>
             <ion-button color="danger" fill="outline" [disabled]="busy()" (click)="withdraw(item)">
-              Rút đơn
+              {{ 'withdrawApplication' | translate }}
             </ion-button>
           }
         </article>
       } @empty {
-        <app-empty-state title="Bạn chưa nộp đơn nào" message="Tìm việc và bấm Ứng tuyển.">
-          <ion-button routerLink="/jobs">Xem việc làm</ion-button>
+        <app-empty-state title="noApplications" message="noApplicationsMessage">
+          <ion-button routerLink="/jobs">{{ 'findJobs' | translate }}</ion-button>
         </app-empty-state>
       }
     }
@@ -88,9 +97,9 @@ export class MyApplications {
       return;
     }
     const confirmed = await this.confirmDialog.confirm({
-      header: 'Cập nhật đơn?',
-      message: 'CV trong đơn sẽ được thay bằng hồ sơ hiện tại. Muốn sửa thì lưu Hồ sơ CV trước.',
-      confirmText: 'Cập nhật',
+      header: 'updateApplicationConfirm',
+      message: 'updateApplicationMessage',
+      confirmText: 'confirmUpdate',
     });
     if (!confirmed) {
       return;
@@ -98,21 +107,21 @@ export class MyApplications {
     this.busy.set(true);
     const profile = await this.profiles.get(user.uid);
     if (profile && !isProfileReady(profile)) {
-      void this.toast.error('Hồ sơ chưa đủ. Hãy hoàn thiện Hồ sơ CV trước.');
+      void this.toast.error('profileIncompleteToast');
     } else if (
       profile &&
       (await this.applications.updateCv(item.id, { ...profile, email: user.email }))
     ) {
-      void this.toast.success('Đã cập nhật đơn');
+      void this.toast.success('applicationUpdated');
     }
     this.busy.set(false);
   }
 
   protected async withdraw(item: Application): Promise<void> {
     const confirmed = await this.confirmDialog.confirm({
-      header: 'Rút đơn?',
+      header: 'withdrawConfirm',
       message: item.jobTitle,
-      confirmText: 'Rút đơn',
+      confirmText: 'withdrawApplication',
       destructive: true,
     });
     if (!confirmed) {
@@ -120,7 +129,7 @@ export class MyApplications {
     }
     this.busy.set(true);
     if (await this.applications.withdraw(item.id)) {
-      void this.toast.success('Đã rút đơn');
+      void this.toast.success('applicationWithdrawn');
     }
     // Tải lại cả khi lỗi: đơn có thể vừa được duyệt.
     await this.load();

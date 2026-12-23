@@ -1,3 +1,4 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular';
@@ -15,27 +16,27 @@ import { JobService } from '../job.service';
 
 @Component({
   selector: 'app-job-list',
-  imports: [IonButton, RouterLink, JobCard, JobSearch, EmptyState, Pagination, Skeleton],
+  imports: [TranslatePipe, IonButton, RouterLink, JobCard, JobSearch, EmptyState, Pagination, Skeleton],
   template: `
-    <h1>Việc làm</h1>
+    <h1>{{ 'jobs' | translate }}</h1>
     @if (isEmployer()) {
-      <ion-button routerLink="/jobs/post" expand="block">Đăng tin mới</ion-button>
+      <ion-button routerLink="/jobs/post" expand="block">{{ 'postNewJob' | translate }}</ion-button>
     }
     <app-job-search [filter]="filter()" (filterChange)="applyFilter($event)" />
 
     @if (loading()) {
       <app-skeleton variant="card" [count]="3" />
     } @else if (jobs() === null) {
-      <app-empty-state title="Không tải được danh sách" message="Vui lòng thử lại." />
-      <ion-button expand="block" (click)="load()">Thử lại</ion-button>
+      <app-empty-state title="jobListError" message="pleaseRetry" />
+      <ion-button expand="block" (click)="load()">{{ 'retry' | translate }}</ion-button>
     } @else {
-      <p role="status">{{ result().total }} việc làm</p>
+      <p role="status">{{ 'jobCount' | translate: { count: result().total } }}</p>
       @for (job of result().items; track job.id) {
         <app-job-card [job]="job" [availability]="availability()" />
       } @empty {
         <app-empty-state
-          title="Không có việc làm phù hợp"
-          message="Thử đổi từ khóa hoặc bỏ bớt điều kiện lọc."
+          title="noMatchingJobs"
+          message="noMatchingJobsMessage"
         />
       }
       @if (result().total > pageSize) {

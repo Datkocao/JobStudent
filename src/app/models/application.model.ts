@@ -3,9 +3,9 @@ import { StudentProfile } from './user.model';
 export type ApplicationStatus = 'pending' | 'accepted' | 'rejected';
 
 export const STATUS_LABELS: Record<ApplicationStatus, string> = {
-  pending: 'Đang chờ',
-  accepted: 'Được nhận',
-  rejected: 'Bị từ chối',
+  pending: 'statusPending',
+  accepted: 'statusAccepted',
+  rejected: 'statusRejected',
 };
 
 /** Bản chụp CV tại lúc nộp. */

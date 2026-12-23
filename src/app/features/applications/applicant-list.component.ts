@@ -1,3 +1,5 @@
+import { LabelPipe, translateLabel } from '../../shared/i18n/label.pipe';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular';
@@ -12,54 +14,69 @@ import { ApplicationService } from './application.service';
 
 @Component({
   selector: 'app-applicant-list',
-  imports: [RouterLink, IonButton, EmptyState, Skeleton],
+  imports: [LabelPipe, TranslatePipe, RouterLink, IonButton, EmptyState, Skeleton],
   template: `
-    <a [routerLink]="['/jobs', jobId]">← Quay lại tin</a>
-    <h1>Ứng viên</h1>
+    <a [routerLink]="['/jobs', jobId]">← {{ 'backToJob' | translate }}</a>
+    <h1>{{ 'applicantsTitle' | translate }}</h1>
 
     @if (loading()) {
       <app-skeleton [count]="5" />
     } @else if (job() === null || items() === null) {
-      <app-empty-state title="Không tải được danh sách" message="Vui lòng thử lại." />
-      <ion-button expand="block" (click)="load()">Thử lại</ion-button>
+      <app-empty-state title="applicantListError" message="pleaseRetry" />
+      <ion-button expand="block" (click)="load()">{{ 'retry' | translate }}</ion-button>
     } @else {
       <p role="status">
-        {{ job()!.title }}: còn tuyển {{ slots(job()!) }} / {{ job()!.quantity }}
+        {{ 'applicantJobStatus' | translate: { title: job()!.title, left: slots(job()!), total: job()!.quantity } }}
       </p>
       @for (item of items(); track item.id) {
         <article>
-          <h2>{{ item.cv.fullName }} · {{ labels[item.status] }}</h2>
+          <h2>
+            {{ item.cv.fullName }} · {{ labels[item.status] | translate }}
+          </h2>
           <p>
             <a [href]="'tel:' + item.cv.phone">{{ item.cv.phone }}</a> ·
             <a [href]="'mailto:' + item.cv.email">{{ item.cv.email }}</a>
           </p>
-          <p>Kỹ năng: {{ item.cv.skills.join(', ') || 'chưa có' }}</p>
-          <p class="pre">Kinh nghiệm: {{ item.cv.experience || 'chưa có' }}</p>
-          <p>Lịch rảnh: {{ item.cv.availability.join(', ') || 'chưa có' }}</p>
+          <p>
+            {{ 'skillsLabel' | translate }}
+            {{ item.cv.skills.join(', ') || ('noValue' | translate) }}
+          </p>
+          <p class="pre">
+            {{ 'experienceLabel' | translate }}
+            {{ item.cv.experience || ('noValue' | translate) }}
+          </p>
+          <p>
+            {{ 'availabilityLabel' | translate }}
+            {{ item.cv.availability.length ? (item.cv.availability | label) : ('noValue' | translate) }}
+          </p>
           @if (matches(item); as matched) {
-            <p><strong>Khớp lịch rảnh: {{ matched }}</strong></p>
+            <p>
+              <strong>{{ 'matchesAvailability' | translate: { shifts: matched } }}</strong>
+            </p>
           }
           @if (isDriveLink(item.cv.cvUrl)) {
-            <p><a [href]="item.cv.cvUrl" target="_blank" rel="noopener">Mở CV PDF</a></p>
+            <p>
+              <a [href]="item.cv.cvUrl" target="_blank" rel="noopener">{{ 'openCv' | translate }}</a>
+            </p>
           }
           @if (item.status === 'pending') {
             <ion-button [disabled]="busy() || slots(job()!) === 0" (click)="accept(item)">
-              Nhận
+              {{ 'accept' | translate }}
             </ion-button>
             <ion-button color="danger" fill="outline" [disabled]="busy()" (click)="reject(item)">
-              Từ chối
+              {{ 'reject' | translate }}
             </ion-button>
           } @else if (item.status === 'accepted') {
             @if (item.message) {
-              <p>Lời nhắn đã gửi: {{ item.message }}</p>
+              <p>{{ 'messageSentLabel' | translate }} {{ item.message }}</p>
             }
             <ion-button fill="outline" [disabled]="busy()" (click)="cancel(item)">
-              Hủy nhận
+              {{ 'cancelAccept' | translate }}
             </ion-button>
           }
         </article>
       } @empty {
-        <app-empty-state title="Chưa có ứng viên" message="Đơn nộp vào tin sẽ hiện ở đây." />
+        <app-empty-state title="noApplicants" message="noApplicantsMessage" />
       }
     }
   `,
@@ -81,6 +98,7 @@ export class ApplicantList {
   private readonly jobService = inject(JobService);
   private readonly auth = inject(AuthService);
   private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly translate = inject(TranslateService);
 
   protected readonly jobId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
   protected readonly labels = STATUS_LABELS;
@@ -105,7 +123,10 @@ export class ApplicantList {
   }
 
   protected matches(item: Application): string {
-    return matchingShifts(this.job()?.shifts ?? [], item.cv.availability).join(', ');
+    return translateLabel(
+      this.translate,
+      matchingShifts(this.job()?.shifts ?? [], item.cv.availability),
+    );
   }
 
   /** Link do sinh viên gửi, chỉ mở nếu đúng là Google Drive. */
@@ -115,9 +136,9 @@ export class ApplicantList {
 
   protected async accept(item: Application): Promise<void> {
     const message = await this.confirmDialog.prompt(
-      `Nhận ${item.cv.fullName}?`,
-      'Lời nhắn, ví dụ: Thứ 7, 9h đến phỏng vấn',
-      'Nhận',
+      'acceptPrompt',
+      'acceptPlaceholder',
+      'accept',
     );
     if (message !== null) {
       await this.act(() => this.applications.accept(item, message));
@@ -126,9 +147,9 @@ export class ApplicantList {
 
   protected async reject(item: Application): Promise<void> {
     const confirmed = await this.confirmDialog.confirm({
-      header: 'Từ chối đơn?',
+      header: 'rejectConfirm',
       message: item.cv.fullName,
-      confirmText: 'Từ chối',
+      confirmText: 'reject',
       destructive: true,
     });
     if (confirmed) {
@@ -138,10 +159,9 @@ export class ApplicantList {
 
   protected async cancel(item: Application): Promise<void> {
     const confirmed = await this.confirmDialog.confirm({
-      header: 'Hủy nhận?',
-      message: 'Đơn về trạng thái đang chờ và tin được cộng lại 1 chỗ.',
-      confirmText: 'Hủy nhận',
-      cancelText: 'Không',
+      header: 'cancelAcceptConfirm',
+      message: 'cancelAcceptMessage',
+      confirmText: 'cancelAccept',
     });
     if (confirmed) {
       await this.act(() => this.applications.cancelAccept(item));

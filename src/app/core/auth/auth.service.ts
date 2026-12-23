@@ -89,7 +89,7 @@ export class AuthService {
       const profile = await this.fetchProfile(user.uid);
       if (!profile) {
         await signOut(this.auth);
-        void this.toast.error('Tài khoản này chưa có hồ sơ. Vui lòng liên hệ quản trị viên.');
+        void this.toast.error('accountNoProfile');
         return false;
       }
       this.currentUser.set(profile);
@@ -113,7 +113,7 @@ export class AuthService {
       const code = (error as { code?: string }).code;
       void this.toast.error(
         code === 'auth/invalid-credential' || code === 'auth/wrong-password'
-          ? 'Mật khẩu hiện tại không đúng.'
+          ? 'wrongCurrentPassword'
           : firebaseErrorMessage(error),
       );
       return false;

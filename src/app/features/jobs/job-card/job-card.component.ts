@@ -1,3 +1,5 @@
+import { LabelPipe } from '../../../shared/i18n/label.pipe';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
@@ -8,25 +10,38 @@ import {
   IonCardTitle,
 } from '@ionic/angular';
 import { isListed, Job, matchingShifts, remainingSlots } from '../../../models/job.model';
-import { formatSalary } from '../job-format';
 
 @Component({
   selector: 'app-job-card',
-  imports: [RouterLink, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent],
+  imports: [
+    LabelPipe,
+    TranslatePipe,
+    RouterLink,
+    IonCard,
+    IonCardHeader,
+    IonCardTitle,
+    IonCardSubtitle,
+    IonCardContent,
+  ],
   template: `
     <a [routerLink]="['/jobs', job().id]">
       <ion-card>
         <ion-card-header>
           <ion-card-title>{{ job().title }}</ion-card-title>
-          <ion-card-subtitle>{{ job().type }} · {{ job().area }}</ion-card-subtitle>
+          <ion-card-subtitle>{{ job().type | label }} · {{ job().area }}</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
-          <strong>{{ salary() }}</strong> · Ca {{ job().shifts.join(', ') }}
+          <strong>
+            {{ 'salaryPerHour' | translate: { amount: job().salary.toLocaleString('vi-VN') } }}
+          </strong>
+          · {{ 'shiftList' | translate: { shifts: (job().shifts | label) } }}
           @if (matches().length) {
-            <p class="match">Khớp lịch rảnh: {{ matches().join(', ') }}</p>
+            <p class="match">
+              {{ 'matchesAvailability' | translate: { shifts: (matches() | label) } }}
+            </p>
           }
-          @if (note(); as note) {
-            <p>{{ note }}</p>
+          @if (note()) {
+            <p>{{ note() | translate }}</p>
           }
         </ion-card-content>
       </ion-card>
@@ -53,15 +68,15 @@ export class JobCard {
   protected readonly matches = computed(() =>
     matchingShifts(this.job().shifts, this.availability()),
   );
+  /** Khóa dịch của tình trạng tin, rỗng nếu tin vẫn đang tuyển. */
   protected readonly note = computed(() => {
     const job = this.job();
     if (job.closed) {
-      return 'Đã đóng';
+      return 'jobClosed';
     }
     if (!isListed(job)) {
-      return 'Đã hết hạn';
+      return 'jobExpired';
     }
-    return remainingSlots(job) === 0 ? 'Đã đủ người' : '';
+    return remainingSlots(job) === 0 ? 'jobFull' : '';
   });
-  protected readonly salary = computed(() => formatSalary(this.job().salary));
 }

@@ -1,3 +1,5 @@
+import { LabelPipe } from '../../../shared/i18n/label.pipe';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -52,7 +54,7 @@ const POSITIVE_INTEGER = [Validators.required, Validators.min(1), Validators.pat
 /** Đăng tin mới (`/jobs/post`) hoặc sửa tin (`/jobs/:id/edit`). */
 @Component({
   selector: 'app-job-post',
-  imports: [
+  imports: [LabelPipe, TranslatePipe, 
     ReactiveFormsModule,
     RouterLink,
     IonInput,
@@ -65,150 +67,150 @@ const POSITIVE_INTEGER = [Validators.required, Validators.min(1), Validators.pat
     Skeleton,
   ],
   template: `
-    <a [routerLink]="id ? ['/jobs', id] : ['/jobs']">← Quay lại</a>
-    <h1>{{ id ? 'Sửa tin tuyển dụng' : 'Đăng tin tuyển dụng' }}</h1>
+    <a [routerLink]="id ? ['/jobs', id] : ['/jobs']">← {{ 'back' | translate }}</a>
+    <h1>{{ (id ? 'editJobTitle' : 'postJobTitle') | translate }}</h1>
 
     @if (loading()) {
       <app-skeleton [count]="6" />
     } @else if (notFound()) {
-      <app-empty-state title="Không sửa được tin này" message="Tin không còn hoặc không phải của bạn." />
+      <app-empty-state title="cannotEditJob" message="cannotEditJobMessage" />
     } @else {
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <ion-input
           formControlName="title"
-          label="Tiêu đề"
+          [label]="'title' | translate"
           labelPlacement="stacked"
           fill="outline"
-          errorText="Nhập tiêu đề"
+          [errorText]="'titleRequired' | translate"
         />
         <ion-select
           formControlName="type"
-          label="Loại việc"
+          [label]="'jobType' | translate"
           labelPlacement="stacked"
           fill="outline"
-          cancelText="Hủy"
-          okText="Chọn"
-          errorText="Chọn loại việc"
+          [cancelText]="'cancel' | translate"
+          [okText]="'select' | translate"
+          [errorText]="'jobTypeRequired' | translate"
         >
           @for (type of types; track type) {
-            <ion-select-option [value]="type">{{ type }}</ion-select-option>
+            <ion-select-option [value]="type">{{ type | label }}</ion-select-option>
           }
         </ion-select>
         @if (isOther()) {
           <ion-input
             formControlName="customType"
-            label="Loại việc cụ thể"
+            [label]="'customJobType' | translate"
             labelPlacement="stacked"
             fill="outline"
-            errorText="Nhập loại việc cụ thể"
+            [errorText]="'customJobTypeRequired' | translate"
           />
         }
         <ion-input
           formControlName="area"
-          label="Khu vực"
+          [label]="'area' | translate"
           labelPlacement="stacked"
           fill="outline"
-          errorText="Nhập khu vực làm việc"
+          [errorText]="'areaRequired' | translate"
         />
         <ion-input
           formControlName="salary"
           type="text"
           inputmode="numeric"
-          label="Lương mỗi giờ"
+          [label]="'hourlySalary' | translate"
           labelPlacement="stacked"
           fill="outline"
-          helperText="Nhập 100 sẽ thành 100.000"
-          errorText="Chỉ nhập số, ví dụ 25 hoặc 25.000"
+          [helperText]="'hourlySalaryHelp' | translate"
+          [errorText]="'invalidSalary' | translate"
           (ionBlur)="formatSalaryInput()"
         >
-          <span slot="end">VNĐ</span>
+          <span slot="end">{{ 'currency' | translate }}</span>
         </ion-input>
         <ion-select
           formControlName="shifts"
           [multiple]="true"
-          label="Ca làm"
+          [label]="'shift' | translate"
           labelPlacement="stacked"
           fill="outline"
-          cancelText="Hủy"
-          okText="Chọn"
-          errorText="Chọn ít nhất một ca"
+          [cancelText]="'cancel' | translate"
+          [okText]="'select' | translate"
+          [errorText]="'shiftRequired' | translate"
         >
           @for (shift of shiftOptions; track shift) {
-            <ion-select-option [value]="shift">{{ shift }}</ion-select-option>
+            <ion-select-option [value]="shift">{{ shift | label }}</ion-select-option>
           }
         </ion-select>
         <ion-input
           formControlName="quantity"
           type="number"
           inputmode="numeric"
-          label="Số lượng tuyển"
+          [label]="'hiringQuantity' | translate"
           labelPlacement="stacked"
           fill="outline"
-          errorText="Nhập số nguyên lớn hơn 0"
+          [errorText]="'invalidQuantity' | translate"
         />
         <ion-input
           formControlName="deadline"
           type="date"
           [min]="today"
-          label="Hạn nộp"
+          [label]="'deadline' | translate"
           labelPlacement="stacked"
           fill="outline"
-          errorText="Chọn ngày từ hôm nay trở đi"
+          [errorText]="'invalidDeadline' | translate"
         />
         <ion-textarea
           formControlName="description"
           [autoGrow]="true"
           [rows]="4"
-          label="Mô tả công việc"
+          [label]="'jobDescription' | translate"
           labelPlacement="stacked"
           fill="outline"
-          errorText="Nhập mô tả"
+          [errorText]="'descriptionRequired' | translate"
         />
         <ion-textarea
           formControlName="requirements"
           [autoGrow]="true"
           [rows]="3"
-          label="Yêu cầu"
+          [label]="'requirements' | translate"
           labelPlacement="stacked"
           fill="outline"
-          errorText="Nhập yêu cầu"
+          [errorText]="'requirementsRequired' | translate"
         />
-        <h2>Liên hệ công ty (hiện ở cuối tin)</h2>
+        <h2>{{ 'companyContactSection' | translate }}</h2>
         <ion-input
           formControlName="companyName"
-          label="Tên công ty hoặc cửa hàng"
+          [label]="'companyName' | translate"
           labelPlacement="stacked"
           fill="outline"
-          errorText="Nhập tên công ty"
+          [errorText]="'companyNameRequired' | translate"
         />
         <ion-input
           formControlName="companyAddress"
-          label="Địa chỉ"
+          [label]="'companyAddress' | translate"
           labelPlacement="stacked"
           fill="outline"
-          errorText="Nhập địa chỉ"
+          [errorText]="'companyAddressRequired' | translate"
         />
         <ion-input
           formControlName="contactPhone"
           type="tel"
-          label="Số điện thoại công ty"
+          [label]="'companyPhone' | translate"
           labelPlacement="stacked"
           fill="outline"
-          errorText="Số điện thoại gồm 10 hoặc 11 chữ số, bắt đầu bằng 0"
+          [errorText]="'invalidCompanyPhone' | translate"
         />
         <ion-input
           formControlName="contactEmail"
           type="email"
-          label="Email liên hệ"
+          [label]="'companyEmail' | translate"
           labelPlacement="stacked"
           fill="outline"
-          errorText="Nhập đúng địa chỉ email"
+          [errorText]="'invalidEmailInput' | translate"
         />
         <ion-button type="submit" expand="block" [disabled]="saving()">
           @if (saving()) {
-            <ion-spinner name="crescent" aria-label="Đang lưu" />
+            <ion-spinner name="crescent" [attr.aria-label]="'saving' | translate" />
           } @else {
-            {{ id ? 'Lưu thay đổi' : 'Đăng tin' }}
+            {{ (id ? 'saveChanges' : 'postJob') | translate }}
           }
         </ion-button>
       </form>
@@ -309,7 +311,7 @@ export class JobPost {
       contactEmail: value.contactEmail.trim(),
     };
     if (input.quantity < this.acceptedCount) {
-      void this.toast.error(`Bạn đã nhận ${this.acceptedCount} người, số lượng không thể ít hơn.`);
+      void this.toast.error('quantityTooSmall');
       return;
     }
 
@@ -327,7 +329,7 @@ export class JobPost {
       if (await this.profiles.saveCompany(user.uid, company)) {
         this.auth.patchUser({ company });
       }
-      void this.toast.success(this.id ? 'Đã lưu tin' : 'Đã đăng tin');
+      void this.toast.success(this.id ? 'jobSaved' : 'jobPosted');
       await this.router.navigate(['/jobs', savedId], { replaceUrl: true });
     }
     this.saving.set(false);

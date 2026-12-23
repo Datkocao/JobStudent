@@ -6,24 +6,24 @@ const loadJobPost = () => import('./job-post/job-post.component').then((m) => m.
 export const JOB_ROUTES: Routes = [
   {
     path: '',
-    title: 'Việc làm',
+    title: 'jobs',
     loadComponent: () => import('./job-list/job-list.component').then((m) => m.JobList),
   },
   {
     path: 'post',
-    title: 'Đăng tin',
+    title: 'postJob',
     canActivate: [roleGuard('employer')],
     loadComponent: loadJobPost,
   },
   {
     path: ':id/edit',
-    title: 'Sửa tin',
+    title: 'editJob',
     canActivate: [roleGuard('employer')],
     loadComponent: loadJobPost,
   },
   {
     path: ':id',
-    title: 'Chi tiết việc làm',
+    title: 'jobDetail',
     loadComponent: () => import('./job-detail/job-detail.component').then((m) => m.JobDetail),
   },
 ];

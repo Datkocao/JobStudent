@@ -1,3 +1,5 @@
+import { LabelPipe } from '../../../shared/i18n/label.pipe';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, computed, model, signal } from '@angular/core';
 import { IonButton, IonInput, IonSearchbar, IonSelect, IonSelectOption } from '@ionic/angular';
 import { EMPTY_JOB_FILTER, JOB_TYPES, JobFilter, SHIFTS } from '../../../models/job.model';
@@ -6,54 +8,54 @@ import { parseSalary } from '../job-format';
 /** Ô tìm từ khóa và bộ lọc. Dùng hai chiều: `<app-job-search [(filter)]="filter" />`. */
 @Component({
   selector: 'app-job-search',
-  imports: [IonButton, IonInput, IonSearchbar, IonSelect, IonSelectOption],
+  imports: [LabelPipe, TranslatePipe, IonButton, IonInput, IonSearchbar, IonSelect, IonSelectOption],
   template: `
     <ion-searchbar
-      aria-label="Tìm việc theo từ khóa"
-      placeholder="Tìm việc theo từ khóa"
+      [attr.aria-label]="'searchPlaceholder' | translate"
+      [placeholder]="'searchPlaceholder' | translate"
       [debounce]="300"
       [value]="filter().keyword"
       (ionInput)="patch({ keyword: $event.detail.value ?? '' })"
     />
     <ion-button fill="outline" [attr.aria-expanded]="open()" (click)="open.set(!open())">
-      Bộ lọc{{ activeCount() ? ' (' + activeCount() + ')' : '' }}
+      {{ 'filter' | translate }}{{ activeCount() ? ' (' + activeCount() + ')' : '' }}
     </ion-button>
     @if (activeCount() || filter().keyword) {
-      <ion-button fill="clear" (click)="clear()">Xóa lọc</ion-button>
+      <ion-button fill="clear" (click)="clear()">{{ 'clearFilter' | translate }}</ion-button>
     }
 
     @if (open()) {
       <div class="fields">
         <ion-select
-          label="Loại việc"
+          [label]="'jobType' | translate"
           labelPlacement="stacked"
           fill="outline"
-          cancelText="Hủy"
-          okText="Chọn"
+          [cancelText]="'cancel' | translate"
+          [okText]="'select' | translate"
           [value]="filter().type"
           (ionChange)="patch({ type: $event.detail.value })"
         >
-          <ion-select-option value="">Tất cả</ion-select-option>
+          <ion-select-option value="">{{ 'all' | translate }}</ion-select-option>
           @for (type of types; track type) {
-            <ion-select-option [value]="type">{{ type }}</ion-select-option>
+            <ion-select-option [value]="type">{{ type | label }}</ion-select-option>
           }
         </ion-select>
         <ion-select
-          label="Ca làm"
+          [label]="'shift' | translate"
           labelPlacement="stacked"
           fill="outline"
-          cancelText="Hủy"
-          okText="Chọn"
+          [cancelText]="'cancel' | translate"
+          [okText]="'select' | translate"
           [multiple]="true"
           [value]="filter().shifts"
           (ionChange)="patch({ shifts: $event.detail.value })"
         >
           @for (shift of shifts; track shift) {
-            <ion-select-option [value]="shift">{{ shift }}</ion-select-option>
+            <ion-select-option [value]="shift">{{ shift | label }}</ion-select-option>
           }
         </ion-select>
         <ion-input
-          label="Khu vực"
+          [label]="'area' | translate"
           labelPlacement="stacked"
           fill="outline"
           [debounce]="300"
@@ -61,11 +63,11 @@ import { parseSalary } from '../job-format';
           (ionInput)="patch({ area: $event.detail.value ?? '' })"
         />
         <ion-input
-          label="Lương tối thiểu mỗi giờ (VNĐ)"
+          [label]="'minSalary' | translate"
           labelPlacement="stacked"
           fill="outline"
           inputmode="numeric"
-          helperText="Nhập 25 sẽ tính là 25.000"
+          [helperText]="'minSalaryHelp' | translate"
           [value]="filter().minSalary?.toLocaleString('vi-VN') ?? ''"
           (ionChange)="patch({ minSalary: toSalary($event.detail.value) })"
         />

@@ -6,13 +6,13 @@ import { MainLayout } from './layout/main-layout/main-layout.component';
 export const routes: Routes = [
   {
     path: 'login',
-    title: 'Đăng nhập',
+    title: 'login',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/login/login.component').then((m) => m.Login),
   },
   {
     path: 'register',
-    title: 'Đăng ký',
+    title: 'register',
     canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/auth/register/register.component').then((m) => m.Register),
@@ -25,12 +25,12 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        title: 'Trang chủ',
+        title: 'home',
         loadComponent: () => import('./features/home/home.component').then((m) => m.Home),
       },
       {
         path: 'profile',
-        title: 'Hồ sơ CV',
+        title: 'cvProfile',
         canActivate: [roleGuard('student')],
         loadComponent: () =>
           import('./features/profile/cv-form/cv-form.component').then((m) => m.CvForm),

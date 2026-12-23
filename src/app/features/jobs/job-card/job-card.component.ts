@@ -1,4 +1,6 @@
-import { Component, computed, input } from '@angular/core';
+import { LabelPipe } from '../../../shared/i18n/label.pipe';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonCard,
@@ -8,20 +10,20 @@ import {
   IonCardTitle,
 } from '@ionic/angular';
 import { Job } from '../../../models/job.model';
-import { formatSalary } from '../job-format';
 
 @Component({
   selector: 'app-job-card',
-  imports: [RouterLink, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent],
+  imports: [LabelPipe, TranslatePipe, RouterLink, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent],
   template: `
     <a [routerLink]="['/jobs', job().id]">
       <ion-card>
         <ion-card-header>
           <ion-card-title>{{ job().title }}</ion-card-title>
-          <ion-card-subtitle>{{ job().type }} · {{ job().area }}</ion-card-subtitle>
+          <ion-card-subtitle>{{ job().type | label }} · {{ job().area }}</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
-          <strong>{{ salary() }}</strong> · Ca {{ job().shifts.join(', ') }}
+          <strong>{{ 'salaryPerHour' | translate: { amount: job().salary.toLocaleString('vi-VN') } }}</strong> ·
+          {{ 'shiftList' | translate: { shifts: (job().shifts | label) } }}
         </ion-card-content>
       </ion-card>
     </a>
@@ -38,5 +40,4 @@ import { formatSalary } from '../job-format';
 })
 export class JobCard {
   readonly job = input.required<Job>();
-  protected readonly salary = computed(() => formatSalary(this.job().salary));
 }

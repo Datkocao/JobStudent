@@ -1,3 +1,5 @@
+import { LabelPipe } from '../../../shared/i18n/label.pipe';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { IonButton, IonCheckbox, IonInput, IonSpinner, IonTextarea } from '@ionic/angular';
@@ -11,7 +13,7 @@ import { ProfileService } from '../profile.service';
 
 @Component({
   selector: 'app-cv-form',
-  imports: [
+  imports: [LabelPipe, TranslatePipe, 
     ReactiveFormsModule,
     IonInput,
     IonTextarea,
@@ -22,40 +24,40 @@ import { ProfileService } from '../profile.service';
     Skeleton,
   ],
   template: `
-    <h1>Hồ sơ CV</h1>
+    <h1>{{ 'cvProfile' | translate }}</h1>
 
     @if (loading()) {
       <app-skeleton [count]="5" />
     } @else if (failed()) {
-      <app-empty-state title="Không tải được hồ sơ" message="Vui lòng thử lại." />
-      <ion-button expand="block" (click)="load()">Thử lại</ion-button>
+      <app-empty-state title="profileLoadError" message="pleaseRetry" />
+      <ion-button expand="block" (click)="load()">{{ 'retry' | translate }}</ion-button>
     } @else {
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <ion-input
           formControlName="fullName"
-          label="Họ tên"
+          [label]="'fullName' | translate"
           labelPlacement="stacked"
           fill="outline"
-          errorText="Nhập họ tên"
+          [errorText]="'fullNameRequired' | translate"
         />
         <ion-input
           formControlName="phone"
           type="tel"
-          label="Số điện thoại"
+          [label]="'phone' | translate"
           labelPlacement="stacked"
           fill="outline"
-          errorText="Số điện thoại gồm 10 chữ số, bắt đầu bằng 0"
+          [errorText]="'invalidPhone' | translate"
         />
         <ion-input
           formControlName="skills"
-          label="Kỹ năng"
+          [label]="'skills' | translate"
           labelPlacement="stacked"
           fill="outline"
-          helperText="Cách nhau bằng dấu phẩy, ví dụ: Pha chế, Tiếng Anh"
+          [helperText]="'skillsHelp' | translate"
         />
         <ion-textarea
           formControlName="experience"
-          label="Kinh nghiệm"
+          [label]="'experience' | translate"
           labelPlacement="stacked"
           fill="outline"
           [autoGrow]="true"
@@ -65,29 +67,29 @@ import { ProfileService } from '../profile.service';
         <ion-input
           formControlName="cvUrl"
           type="url"
-          label="Link CV PDF trên Google Drive"
+          [label]="'cvLink' | translate"
           labelPlacement="stacked"
           fill="outline"
-          helperText="Đặt quyền chia sẻ: Bất kỳ ai có đường liên kết đều xem được"
-          errorText="Dán link bắt đầu bằng https://drive.google.com/"
+          [helperText]="'cvLinkHelp' | translate"
+          [errorText]="'invalidCvLink' | translate"
         />
         @if (form.controls.cvUrl.value && form.controls.cvUrl.valid) {
           <p>
-            <a [href]="form.controls.cvUrl.value.trim()" target="_blank" rel="noopener">Mở CV</a>
+            <a [href]="form.controls.cvUrl.value.trim()" target="_blank" rel="noopener">{{ 'openCv' | translate }}</a>
           </p>
         }
 
-        <h2>Lịch rảnh</h2>
+        <h2>{{ 'availability' | translate }}</h2>
         @for (day of days; track day) {
           <fieldset>
-            <legend>{{ day }}</legend>
+            <legend>{{ day | label }}</legend>
             @for (shift of shifts; track shift) {
               <ion-checkbox
                 labelPlacement="end"
                 [checked]="availability().includes(day + '-' + shift)"
                 (ionChange)="toggle(day + '-' + shift, $event.detail.checked)"
               >
-                {{ shift }}
+                {{ shift | label }}
               </ion-checkbox>
             }
           </fieldset>
@@ -95,9 +97,9 @@ import { ProfileService } from '../profile.service';
 
         <ion-button type="submit" expand="block" [disabled]="saving()">
           @if (saving()) {
-            <ion-spinner name="crescent" aria-label="Đang lưu" />
+            <ion-spinner name="crescent" [attr.aria-label]="'saving' | translate" />
           } @else {
-            Lưu hồ sơ
+            {{ 'saveProfile' | translate }}
           }
         </ion-button>
       </form>
@@ -178,7 +180,7 @@ export class CvForm {
     const user = this.auth.user();
     if (this.form.invalid || !user) {
       this.form.markAllAsTouched();
-      void this.toast.error('Kiểm tra lại các ô đang báo lỗi.');
+      void this.toast.error('checkForm');
       return;
     }
     const value = this.form.getRawValue();
@@ -197,7 +199,7 @@ export class CvForm {
     this.saving.set(true);
     if (await this.profiles.save(user.uid, profile)) {
       this.auth.patchUser({ fullName: profile.fullName, phone: profile.phone });
-      void this.toast.success('Đã lưu hồ sơ');
+      void this.toast.success('profileSaved');
     }
     this.saving.set(false);
   }

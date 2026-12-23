@@ -1,3 +1,4 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, input } from '@angular/core';
 import { IonIcon } from '@ionic/angular';
 import { fileTrayOutline } from 'ionicons/icons';
@@ -5,12 +6,12 @@ import { fileTrayOutline } from 'ionicons/icons';
 /** Màn hình trống: không có dữ liệu, không có kết quả tìm kiếm... Có thể chèn nút hành động bên trong. */
 @Component({
   selector: 'app-empty-state',
-  imports: [IonIcon],
+  imports: [TranslatePipe, IonIcon],
   template: `
     <ion-icon [icon]="icon()" aria-hidden="true" />
-    <h2>{{ title() }}</h2>
+    <h2>{{ title() | translate }}</h2>
     @if (message()) {
-      <p>{{ message() }}</p>
+      <p>{{ message() | translate }}</p>
     }
     <ng-content />
   `,

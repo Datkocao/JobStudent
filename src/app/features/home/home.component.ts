@@ -1,3 +1,4 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -9,10 +10,10 @@ import { JobService } from '../jobs/job.service';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, JobCard, EmptyState, Skeleton],
+  imports: [TranslatePipe, RouterLink, JobCard, EmptyState, Skeleton],
   template: `
-    <h1>Xin chào {{ user()?.fullName }}</h1>
-    <h2>Việc làm mới nhất</h2>
+    <h1>{{ 'hello' | translate: { name: user()?.fullName } }}</h1>
+    <h2>{{ 'latestJobs' | translate }}</h2>
 
     @if (loading()) {
       <app-skeleton variant="card" [count]="3" />
@@ -21,12 +22,12 @@ import { JobService } from '../jobs/job.service';
         <app-job-card [job]="job" />
       } @empty {
         <app-empty-state
-          title="Chưa có việc làm"
-          message="Khi có tin tuyển dụng mới, chúng sẽ hiện ở đây."
+          title="noJobsTitle"
+          message="noJobsMessage"
         />
       }
     }
-    <p><a routerLink="/jobs">Xem tất cả việc làm</a></p>
+    <p><a routerLink="/jobs">{{ 'viewAllJobs' | translate }}</a></p>
   `,
 })
 export class Home {

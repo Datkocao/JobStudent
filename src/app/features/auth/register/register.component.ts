@@ -1,3 +1,4 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -28,7 +29,7 @@ function matchPassword(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-register',
-  imports: [
+  imports: [TranslatePipe, 
     ReactiveFormsModule,
     RouterLink,
     IonContent,
@@ -44,52 +45,52 @@ function matchPassword(control: AbstractControl): ValidationErrors | null {
   template: `
     <ion-content>
       <main>
-        <h1>Đăng ký</h1>
+        <h1>{{ 'register' | translate }}</h1>
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-          <p id="role-label">Bạn là</p>
+          <p id="role-label">{{ 'youAre' | translate }}</p>
           <ion-segment formControlName="role" aria-labelledby="role-label">
             <ion-segment-button value="student">
-              <ion-label>Sinh viên</ion-label>
+              <ion-label>{{ 'student' | translate }}</ion-label>
             </ion-segment-button>
             <ion-segment-button value="employer">
-              <ion-label>Nhà tuyển dụng</ion-label>
+              <ion-label>{{ 'employer' | translate }}</ion-label>
             </ion-segment-button>
           </ion-segment>
 
           <ion-input
             formControlName="fullName"
             autocomplete="name"
-            label="Họ tên"
+            [label]="'fullName' | translate"
             labelPlacement="stacked"
             fill="outline"
-            errorText="Nhập họ tên"
+            [errorText]="'fullNameRequired' | translate"
           />
           <ion-input
             formControlName="phone"
             type="tel"
             autocomplete="tel"
-            label="Số điện thoại"
+            [label]="'phone' | translate"
             labelPlacement="stacked"
             fill="outline"
-            errorText="Số điện thoại gồm 10 chữ số, bắt đầu bằng 0"
+            [errorText]="'invalidPhone' | translate"
           />
           <ion-input
             formControlName="email"
             type="email"
             autocomplete="email"
-            label="Email"
+            [label]="'email' | translate"
             labelPlacement="stacked"
             fill="outline"
-            errorText="Nhập đúng địa chỉ email"
+            [errorText]="'invalidEmailInput' | translate"
           />
           <ion-input
             formControlName="password"
             type="password"
             autocomplete="new-password"
-            label="Mật khẩu"
+            [label]="'password' | translate"
             labelPlacement="stacked"
             fill="outline"
-            errorText="Mật khẩu cần ít nhất 6 ký tự"
+            [errorText]="'passwordTooShort' | translate"
           >
             <ion-input-password-toggle slot="end" />
           </ion-input>
@@ -97,20 +98,20 @@ function matchPassword(control: AbstractControl): ValidationErrors | null {
             formControlName="confirmPassword"
             type="password"
             autocomplete="new-password"
-            label="Nhập lại mật khẩu"
+            [label]="'confirmPassword' | translate"
             labelPlacement="stacked"
             fill="outline"
-            errorText="Mật khẩu nhập lại chưa khớp"
+            [errorText]="'passwordMismatch' | translate"
           />
           <ion-button type="submit" expand="block" [disabled]="loading()">
             @if (loading()) {
-              <ion-spinner name="crescent" aria-label="Đang đăng ký" />
+              <ion-spinner name="crescent" [attr.aria-label]="'signingUp' | translate" />
             } @else {
-              Tạo tài khoản
+              {{ 'createAccount' | translate }}
             }
           </ion-button>
         </form>
-        <p>Đã có tài khoản? <a routerLink="/login">Đăng nhập</a></p>
+        <p>{{ 'haveAccount' | translate }}<a routerLink="/login">{{ 'login' | translate }}</a></p>
       </main>
     </ion-content>
   `,

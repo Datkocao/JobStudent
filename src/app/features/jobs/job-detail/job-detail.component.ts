@@ -1,3 +1,5 @@
+import { LabelPipe } from '../../../shared/i18n/label.pipe';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular';
@@ -7,43 +9,43 @@ import { ConfirmDialogService } from '../../../shared/confirm-dialog/confirm-dia
 import { EmptyState } from '../../../shared/empty-state/empty-state.component';
 import { Skeleton } from '../../../shared/skeleton/skeleton.component';
 import { ToastService } from '../../../shared/toast/toast.service';
-import { formatDate, formatSalary } from '../job-format';
+import { formatDate } from '../job-format';
 import { JobService } from '../job.service';
 
 @Component({
   selector: 'app-job-detail',
-  imports: [RouterLink, IonButton, EmptyState, Skeleton],
+  imports: [LabelPipe, TranslatePipe, RouterLink, IonButton, EmptyState, Skeleton],
   template: `
-    <a routerLink="/jobs">← Danh sách việc làm</a>
+    <a routerLink="/jobs">← {{ 'backToJobs' | translate }}</a>
 
     @if (loading()) {
       <app-skeleton [count]="6" />
     } @else if (job(); as job) {
       <h1>{{ job.title }}</h1>
       @if (isOwner()) {
-        <ion-button [routerLink]="['/jobs', job.id, 'edit']">Sửa tin</ion-button>
-        <ion-button color="danger" [disabled]="deleting()" (click)="remove(job)">Xóa tin</ion-button>
+        <ion-button [routerLink]="['/jobs', job.id, 'edit']">{{ 'editJob' | translate }}</ion-button>
+        <ion-button color="danger" [disabled]="deleting()" (click)="remove(job)">{{ 'deleteJob' | translate }}</ion-button>
       }
       <dl>
-        <dt>Lương</dt>
-        <dd>{{ formatSalary(job.salary) }}</dd>
-        <dt>Khu vực</dt>
+        <dt>{{ 'salary' | translate }}</dt>
+        <dd>{{ 'salaryPerHour' | translate: { amount: job.salary.toLocaleString('vi-VN') } }}</dd>
+        <dt>{{ 'area' | translate }}</dt>
         <dd>{{ job.area }}</dd>
-        <dt>Loại việc</dt>
-        <dd>{{ job.type }}</dd>
-        <dt>Ca làm</dt>
-        <dd>{{ job.shifts.join(', ') }}</dd>
-        <dt>Số lượng</dt>
+        <dt>{{ 'jobType' | translate }}</dt>
+        <dd>{{ job.type | label }}</dd>
+        <dt>{{ 'shift' | translate }}</dt>
+        <dd>{{ job.shifts | label }}</dd>
+        <dt>{{ 'quantity' | translate }}</dt>
         <dd>{{ job.quantity }}</dd>
-        <dt>Hạn nộp</dt>
+        <dt>{{ 'deadline' | translate }}</dt>
         <dd>{{ formatDate(job.deadline) }}</dd>
       </dl>
-      <h2>Mô tả</h2>
+      <h2>{{ 'description' | translate }}</h2>
       <p>{{ job.description }}</p>
-      <h2>Yêu cầu</h2>
+      <h2>{{ 'requirements' | translate }}</h2>
       <p>{{ job.requirements }}</p>
     } @else {
-      <app-empty-state title="Không tìm thấy tin" message="Tin này không còn hoặc chưa tải được." />
+      <app-empty-state title="jobNotFound" message="jobNotFoundMessage" />
     }
   `,
   styles: `
@@ -70,7 +72,6 @@ export class JobDetail {
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly toast = inject(ToastService);
 
-  protected readonly formatSalary = formatSalary;
   protected readonly formatDate = formatDate;
   protected readonly loading = signal(true);
   protected readonly job = signal<Job | null>(null);
@@ -84,9 +85,9 @@ export class JobDetail {
 
   protected async remove(job: Job): Promise<void> {
     const confirmed = await this.confirmDialog.confirm({
-      header: 'Xóa tin tuyển dụng?',
-      message: 'Thao tác này không thể hoàn tác.',
-      confirmText: 'Xóa',
+      header: 'deleteJobConfirm',
+      message: 'cannotUndo',
+      confirmText: 'delete',
       destructive: true,
     });
     if (!confirmed) {
@@ -94,7 +95,7 @@ export class JobDetail {
     }
     this.deleting.set(true);
     if (await this.jobService.remove(job.id)) {
-      void this.toast.success('Đã xóa tin');
+      void this.toast.success('jobDeleted');
       await this.router.navigate(['/jobs'], { replaceUrl: true });
     }
     this.deleting.set(false);

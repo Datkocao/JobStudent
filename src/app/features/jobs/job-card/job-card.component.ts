@@ -10,6 +10,7 @@ import {
   IonCardTitle,
 } from '@ionic/angular';
 import { isListed, Job, matchingShifts, remainingSlots } from '../../../models/job.model';
+import { formatArea } from '../job-format';
 
 @Component({
   selector: 'app-job-card',
@@ -27,6 +28,7 @@ import { isListed, Job, matchingShifts, remainingSlots } from '../../../models/j
   styleUrl: './job-card.component.css',
 })
 export class JobCard {
+  protected readonly formatArea = formatArea;
   readonly job = input.required<Job>();
   /** Lịch rảnh của sinh viên đang xem, để đánh dấu ca khớp. */
   readonly availability = input<readonly string[]>([]);

@@ -42,8 +42,22 @@
         <ion-select-option [value]="shift">{{ shift | label }}</ion-select-option>
       }
     </ion-select>
+    <ion-select
+      [label]="'province' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [cancelText]="'cancel' | translate"
+      [okText]="'select' | translate"
+      [value]="filter().province"
+      (ionChange)="patch({ province: $event.detail.value })"
+    >
+      <ion-select-option value="">{{ 'all' | translate }}</ion-select-option>
+      @for (province of provinces; track province) {
+        <ion-select-option [value]="province">{{ province }}</ion-select-option>
+      }
+    </ion-select>
     <ion-input
-      [label]="'area' | translate"
+      [label]="'areaDetail' | translate"
       labelPlacement="stacked"
       fill="outline"
       [debounce]="300"

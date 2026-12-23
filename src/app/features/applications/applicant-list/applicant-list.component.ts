@@ -11,10 +11,11 @@ import { EmptyState } from '../../../shared/empty-state/empty-state.component';
 import { Skeleton } from '../../../shared/skeleton/skeleton.component';
 import { JobService } from '../../jobs/job.service';
 import { ApplicationService } from '../application.service';
+import { CvView } from '../../profile/cv-view/cv-view.component';
 
 @Component({
   selector: 'app-applicant-list',
-  imports: [LabelPipe, TranslatePipe, RouterLink, IonButton, EmptyState, Skeleton],
+  imports: [LabelPipe, TranslatePipe, RouterLink, IonButton, EmptyState, Skeleton, CvView],
   templateUrl: './applicant-list.component.html',
   styleUrl: './applicant-list.component.css',
 })
@@ -30,6 +31,8 @@ export class ApplicantList {
   protected readonly slots = remainingSlots;
   protected readonly loading = signal(true);
   protected readonly busy = signal(false);
+  /** Đơn đang mở CV. */
+  protected readonly openId = signal('');
   protected readonly job = signal<Job | null>(null);
   protected readonly items = signal<Application[] | null>(null);
 
@@ -52,11 +55,6 @@ export class ApplicantList {
       this.translate,
       matchingShifts(this.job()?.shifts ?? [], item.cv.availability),
     );
-  }
-
-  /** Link do sinh viên gửi, chỉ mở nếu đúng là Google Drive. */
-  protected isDriveLink(url: string): boolean {
-    return url.startsWith('https://drive.google.com/');
   }
 
   protected async accept(item: Application): Promise<void> {

@@ -36,9 +36,22 @@
         [errorText]="'customJobTypeRequired' | translate"
       />
     }
+    <ion-select
+      formControlName="province"
+      [label]="'province' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [cancelText]="'cancel' | translate"
+      [okText]="'select' | translate"
+      [errorText]="'provinceRequired' | translate"
+    >
+      @for (province of provinces; track province) {
+        <ion-select-option [value]="province">{{ province }}</ion-select-option>
+      }
+    </ion-select>
     <ion-input
       formControlName="area"
-      [label]="'area' | translate"
+      [label]="'areaDetail' | translate"
       labelPlacement="stacked"
       fill="outline"
       [errorText]="'areaRequired' | translate"

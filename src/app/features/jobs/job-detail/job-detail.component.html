@@ -4,6 +4,9 @@
   <app-skeleton [count]="6" />
 } @else if (job(); as job) {
   <h1>{{ job.title }}</h1>
+  @if (job.verified) {
+    <p><strong>✓ {{ 'verifiedEmployer' | translate }}</strong></p>
+  }
   @if (isOwner()) {
     <ion-button [routerLink]="['/jobs', job.id, 'edit']">{{ 'editJob' | translate }}</ion-button>
     <ion-button [routerLink]="['/jobs', job.id, 'applicants']">
@@ -31,7 +34,7 @@
     <dt>{{ 'salary' | translate }}</dt>
     <dd>{{ 'salaryPerHour' | translate: { amount: job.salary.toLocaleString('vi-VN') } }}</dd>
     <dt>{{ 'area' | translate }}</dt>
-    <dd>{{ job.area }}</dd>
+    <dd>{{ formatArea(job.area, job.province) }}</dd>
     <dt>{{ 'jobType' | translate }}</dt>
     <dd>{{ job.type | label }}</dd>
     <dt>{{ 'shift' | translate }}</dt>

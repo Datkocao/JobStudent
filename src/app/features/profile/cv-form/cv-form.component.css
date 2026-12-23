@@ -2,6 +2,25 @@ ion-input,
 ion-textarea {
   margin-bottom: 16px;
 }
+img {
+  display: block;
+  border-radius: 50%;
+}
+.file {
+  display: block;
+  margin-bottom: 16px;
+}
+.file input {
+  display: block;
+  margin-top: 8px;
+}
+fieldset.entry {
+  display: block;
+  border: 1px solid var(--ion-color-medium);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
 fieldset {
   display: flex;
   flex-wrap: wrap;

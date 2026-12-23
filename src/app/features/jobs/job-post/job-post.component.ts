@@ -19,7 +19,7 @@ import {
   IonTextarea,
 } from '@ionic/angular';
 import { AuthService } from '../../../core/auth/auth.service';
-import { JOB_TYPES, JobInput, SHIFTS } from '../../../models/job.model';
+import { JOB_TYPES, JobInput, PROVINCES, SHIFTS } from '../../../models/job.model';
 import { EmptyState } from '../../../shared/empty-state/empty-state.component';
 import { Skeleton } from '../../../shared/skeleton/skeleton.component';
 import { ToastService } from '../../../shared/toast/toast.service';
@@ -79,6 +79,7 @@ export class JobPost {
 
   protected readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
   protected readonly types = JOB_TYPES;
+  protected readonly provinces = PROVINCES;
   protected readonly shiftOptions = SHIFTS;
   protected readonly today = toDateValue(new Date());
   protected readonly loading = signal(this.id !== null);
@@ -89,6 +90,7 @@ export class JobPost {
     title: ['', NOT_BLANK],
     type: ['', Validators.required],
     customType: this.fb.control({ value: '', disabled: true }, NOT_BLANK),
+    province: ['', Validators.required],
     area: ['', NOT_BLANK],
     salary: ['', [Validators.required, salaryFormat]],
     shifts: this.fb.control<string[]>([], Validators.required),
@@ -140,9 +142,10 @@ export class JobPost {
       return;
     }
     const value = this.form.getRawValue();
-    const input: JobInput = {
+    const input: Omit<JobInput, 'verified'> = {
       title: value.title.trim(),
       type: value.type === OTHER_TYPE ? value.customType.trim() : value.type,
+      province: value.province,
       area: value.area.trim(),
       salary: parseSalary(value.salary)!,
       shifts: value.shifts,
@@ -161,9 +164,16 @@ export class JobPost {
     }
 
     this.saving.set(true);
+    // Đọc lại mỗi lần lưu, vì có thể vừa được duyệt trong lúc đang đăng nhập.
+    const verified = await this.profiles.isVerified(user.uid);
+    if (verified === null) {
+      this.saving.set(false);
+      return;
+    }
+    const job: JobInput = { ...input, verified };
     const savedId = this.id
-      ? (await this.jobService.update(this.id, input)) && this.id
-      : await this.jobService.create(user.uid, input);
+      ? (await this.jobService.update(this.id, job)) && this.id
+      : await this.jobService.create(user.uid, job);
     if (savedId) {
       const company = {
         companyName: input.companyName,
@@ -195,6 +205,7 @@ export class JobPost {
         title: job.title,
         type: listed ? job.type : OTHER_TYPE,
         customType: listed ? '' : job.type,
+        province: job.province,
         area: job.area,
         salary: job.salary.toLocaleString('vi-VN'),
         shifts: job.shifts,

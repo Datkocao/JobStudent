@@ -7,10 +7,9 @@ import {
   Firestore,
   getDoc,
   getDocs,
-  limit,
-  orderBy,
   query,
   serverTimestamp,
+  Timestamp,
   updateDoc,
   where,
 } from '@angular/fire/firestore';
@@ -28,9 +27,10 @@ export class JobService {
 
   /**
    * Tin còn mở, mới nhất trước. Trả về null nếu tải lỗi.
+   * Tải mọi tin còn hạn để từ khóa, khu vực, lương được lọc trên toàn bộ tin.
    * Loại và ca làm lọc trên Firestore (cần index trong firestore.indexes.json).
    */
-  async getLatest(max = 100, filter = EMPTY_JOB_FILTER): Promise<Job[] | null> {
+  async getLatest(max = Infinity, filter = EMPTY_JOB_FILTER): Promise<Job[] | null> {
     const conditions = [];
     if (filter.type && filter.type !== 'Khác') {
       conditions.push(where('type', '==', filter.type));
@@ -43,13 +43,13 @@ export class JobService {
         query(
           collection(this.firestore, 'jobs'),
           ...conditions,
-          orderBy('createdAt', 'desc'),
-          limit(100),
+          where('deadline', '>=', Timestamp.now()),
         ),
       );
       return snapshot.docs
         .map((item) => toJob(item.id, item.data()))
         .filter((job) => isListed(job))
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
         .slice(0, max);
     } catch (error) {
       this.report(error);
@@ -135,6 +135,7 @@ function toJob(id: string, data: DocumentData): Job {
     description: data['description'],
     requirements: data['requirements'],
     salary: data['salary'],
+    province: data['province'] ?? '',
     area: data['area'],
     type: data['type'],
     shifts: data['shifts'] ?? [],
@@ -143,6 +144,7 @@ function toJob(id: string, data: DocumentData): Job {
     createdAt: data['createdAt']?.toDate() ?? new Date(),
     acceptedCount: data['acceptedCount'] ?? 0,
     closed: data['closed'] ?? false,
+    verified: data['verified'] === true,
     companyName: data['companyName'] ?? '',
     companyAddress: data['companyAddress'] ?? '',
     contactPhone: data['contactPhone'] ?? '',

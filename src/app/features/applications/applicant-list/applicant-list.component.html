@@ -20,14 +20,6 @@
         <a [href]="'mailto:' + item.cv.email">{{ item.cv.email }}</a>
       </p>
       <p>
-        {{ 'skillsLabel' | translate }}
-        {{ item.cv.skills.join(', ') || ('noValue' | translate) }}
-      </p>
-      <p class="pre">
-        {{ 'experienceLabel' | translate }}
-        {{ item.cv.experience || ('noValue' | translate) }}
-      </p>
-      <p>
         {{ 'availabilityLabel' | translate }}
         {{ item.cv.availability.length ? (item.cv.availability | label) : ('noValue' | translate) }}
       </p>
@@ -36,10 +28,15 @@
           <strong>{{ 'matchesAvailability' | translate: { shifts: matched } }}</strong>
         </p>
       }
-      @if (isDriveLink(item.cv.cvUrl)) {
-        <p>
-          <a [href]="item.cv.cvUrl" target="_blank" rel="noopener">{{ 'openCv' | translate }}</a>
-        </p>
+      <ion-button
+        fill="clear"
+        [attr.aria-expanded]="openId() === item.id"
+        (click)="openId.set(openId() === item.id ? '' : item.id)"
+      >
+        {{ (openId() === item.id ? 'hideCv' : 'viewCv') | translate }}
+      </ion-button>
+      @if (openId() === item.id) {
+        <app-cv-view [cv]="item.cv" />
       }
       @if (item.status === 'pending') {
         <ion-button [disabled]="busy() || slots(job()!) === 0" (click)="accept(item)">

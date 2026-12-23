@@ -4,6 +4,11 @@
   {{ (isEmployer ? 'employer' : 'student') | translate }}
 </p>
 
+<app-notification-list />
+@if (!isEmployer) {
+  <app-my-cv />
+}
+
 <form [formGroup]="infoForm" (ngSubmit)="saveInfo()" novalidate>
   <h2>{{ 'personalInfo' | translate }}</h2>
   <ion-input

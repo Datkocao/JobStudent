@@ -15,7 +15,7 @@ import { filter, map } from 'rxjs';
 import { toApplication } from '../../features/applications/application.service';
 import { Application } from '../../models/application.model';
 import { AuthService } from '../auth/auth.service';
-import { unseen } from './badge-keys';
+import { notices, unseen } from './badge-keys';
 
 /** Số đỏ trên menu: theo dõi đơn ứng tuyển theo thời gian thực, không cần gói Blaze. */
 @Service()
@@ -26,7 +26,8 @@ export class BadgeService {
 
   private readonly uid = computed(() => this.auth.user()?.uid);
   private readonly role = computed(() => this.auth.user()?.role);
-  private readonly applications = signal<Application[]>([]);
+  /** null: chưa tải xong. */
+  private readonly applications = signal<Application[] | null>(null);
   /** null: chưa tải xong, chưa hiện số để khỏi nháy. */
   private readonly seen = signal<ReadonlySet<string> | null>(null);
 
@@ -41,7 +42,7 @@ export class BadgeService {
   private readonly unseenItems = computed(() => {
     const role = this.role();
     const seen = this.seen();
-    return role && seen ? unseen(role, this.applications(), seen) : [];
+    return role && seen ? unseen(role, this.applications() ?? [], seen) : [];
   });
 
   /** Đường dẫn của mục menu mang số đỏ, tùy vai trò. */
@@ -54,7 +55,7 @@ export class BadgeService {
     effect((onCleanup) => {
       const uid = this.uid();
       const role = this.role();
-      this.applications.set([]);
+      this.applications.set(null);
       this.seen.set(null);
       if (!uid || !role) {
         return;
@@ -98,6 +99,14 @@ export class BadgeService {
       }
     });
   }
+
+  /** Thông báo của người đang đăng nhập, null khi chưa tải xong. */
+  readonly notices = computed(() => {
+    const role = this.role();
+    const seen = this.seen();
+    const applications = this.applications();
+    return role && seen && applications ? notices(role, applications, seen) : null;
+  });
 
   countFor(path: string): number {
     return path === this.badgePath() ? this.unseenItems().length : 0;

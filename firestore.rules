@@ -10,6 +10,11 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'employer';
     }
 
+    // Chỉ tài khoản đã được duyệt tay mới được gắn nhãn xác thực lên tin.
+    function ownerIsVerified() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('verified', false) == true;
+    }
+
     function job(jobId) {
       return get(/databases/$(database)/documents/jobs/$(jobId)).data;
     }
@@ -39,11 +44,16 @@ service cloud.firestore {
         && request.resource.data.closed == false
         && request.resource.data.companyName.size() > 0
         && request.resource.data.contactPhone.size() > 0
-        && request.resource.data.contactEmail.size() > 0;
+        && request.resource.data.contactEmail.size() > 0
+        && (request.resource.data.get('verified', false) == false || ownerIsVerified());
       allow update: if isEmployer()
         && resource.data.employerId == request.auth.uid
         && request.resource.data.employerId == resource.data.employerId
-        && validCount();
+        && validCount()
+        // Giữ nguyên nhãn cũ (nhận đơn, đóng tin) hoặc đổi đúng theo tài khoản.
+        && (request.resource.data.get('verified', false) == resource.data.get('verified', false)
+          || request.resource.data.get('verified', false) == false
+          || ownerIsVerified());
       // Không xóa tin, chỉ đóng.
     }
 

@@ -9,8 +9,8 @@
           "order": "ASCENDING"
         },
         {
-          "fieldPath": "createdAt",
-          "order": "DESCENDING"
+          "fieldPath": "deadline",
+          "order": "ASCENDING"
         }
       ]
     },
@@ -23,8 +23,8 @@
           "arrayConfig": "CONTAINS"
         },
         {
-          "fieldPath": "createdAt",
-          "order": "DESCENDING"
+          "fieldPath": "deadline",
+          "order": "ASCENDING"
         }
       ]
     },
@@ -41,8 +41,8 @@
           "arrayConfig": "CONTAINS"
         },
         {
-          "fieldPath": "createdAt",
-          "order": "DESCENDING"
+          "fieldPath": "deadline",
+          "order": "ASCENDING"
         }
       ]
     }

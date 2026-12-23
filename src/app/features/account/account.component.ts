@@ -6,6 +6,8 @@ import { IonButton, IonInput, IonInputPasswordToggle } from '@ionic/angular';
 import { AuthService } from '../../core/auth/auth.service';
 import { ToastService } from '../../shared/toast/toast.service';
 import { ProfileService } from '../profile/profile.service';
+import { MyCv } from './my-cv.component';
+import { NotificationList } from './notification-list.component';
 
 function matchNext(control: AbstractControl): ValidationErrors | null {
   return control.value === control.parent?.get('next')?.value ? null : { mismatch: true };
@@ -13,7 +15,7 @@ function matchNext(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-account',
-  imports: [TranslatePipe, ReactiveFormsModule, IonButton, IonInput, IonInputPasswordToggle],
+  imports: [TranslatePipe, ReactiveFormsModule, IonButton, IonInput, IonInputPasswordToggle, NotificationList, MyCv],
   templateUrl: './account.component.html',
   styleUrl: './account.component.css',
 })

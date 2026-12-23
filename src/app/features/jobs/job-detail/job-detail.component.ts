@@ -13,7 +13,7 @@ import { ToastService } from '../../../shared/toast/toast.service';
 import { ApplicationService } from '../../applications/application.service';
 import { injectAvailability } from '../../profile/availability';
 import { ProfileService } from '../../profile/profile.service';
-import { formatDate } from '../job-format';
+import { formatArea, formatDate } from '../job-format';
 import { JobService } from '../job.service';
 
 @Component({
@@ -33,6 +33,7 @@ export class JobDetail {
   private readonly translate = inject(TranslateService);
 
   protected readonly formatDate = formatDate;
+  protected readonly formatArea = formatArea;
   protected readonly availability = injectAvailability();
   protected readonly loading = signal(true);
   protected readonly job = signal<Job | null>(null);
@@ -93,7 +94,7 @@ export class JobDetail {
         confirmText: 'completeProfile',
       });
       if (edit) {
-        await this.router.navigateByUrl('/profile');
+        await this.router.navigateByUrl('/profile?sua=1');
       }
       return;
     }

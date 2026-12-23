@@ -21,3 +21,8 @@ export function parseSalary(text: string): number | null {
   }
   return amount < 1000 ? amount * 1000 : amount;
 }
+
+/** "Phường 1, Lâm Đồng". Tin cũ chưa chọn tỉnh chỉ hiện khu vực. */
+export function formatArea(area: string, province: string): string {
+  return [area, province].filter(Boolean).join(', ');
+}

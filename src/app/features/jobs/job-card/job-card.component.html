@@ -2,9 +2,12 @@
   <ion-card>
     <ion-card-header>
       <ion-card-title>{{ job().title }}</ion-card-title>
-      <ion-card-subtitle>{{ job().type | label }} · {{ job().area }}</ion-card-subtitle>
+      <ion-card-subtitle>{{ job().type | label }} · {{ formatArea(job().area, job().province) }}</ion-card-subtitle>
     </ion-card-header>
     <ion-card-content>
+      @if (job().verified) {
+        <p><strong>✓ {{ 'verifiedEmployer' | translate }}</strong></p>
+      }
       <strong>
         {{ 'salaryPerHour' | translate: { amount: job().salary.toLocaleString('vi-VN') } }}
       </strong>

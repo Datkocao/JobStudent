@@ -3,6 +3,44 @@ import { CompanyInfo } from './user.model';
 export const JOB_TYPES = ['Phục vụ', 'Bán hàng', 'Gia sư', 'Giao hàng', 'Khác'] as const;
 export const SHIFTS = ['Sáng', 'Chiều', 'Tối'] as const;
 
+/** 34 tỉnh, thành phố từ 2025 (Nghị quyết 202/2025/QH15). */
+export const PROVINCES = [
+  'Hà Nội',
+  'TP. Hồ Chí Minh',
+  'Đà Nẵng',
+  'Hải Phòng',
+  'Cần Thơ',
+  'Huế',
+  'An Giang',
+  'Bắc Ninh',
+  'Cà Mau',
+  'Cao Bằng',
+  'Đắk Lắk',
+  'Điện Biên',
+  'Đồng Nai',
+  'Đồng Tháp',
+  'Gia Lai',
+  'Hà Tĩnh',
+  'Hưng Yên',
+  'Khánh Hòa',
+  'Lai Châu',
+  'Lâm Đồng',
+  'Lạng Sơn',
+  'Lào Cai',
+  'Nghệ An',
+  'Ninh Bình',
+  'Phú Thọ',
+  'Quảng Ngãi',
+  'Quảng Ninh',
+  'Quảng Trị',
+  'Sơn La',
+  'Tây Ninh',
+  'Thái Nguyên',
+  'Thanh Hóa',
+  'Tuyên Quang',
+  'Vĩnh Long',
+] as const;
+
 /** Phần nhà tuyển dụng nhập khi đăng hoặc sửa tin. */
 export type JobInput = Omit<Job, 'id' | 'employerId' | 'createdAt' | 'acceptedCount' | 'closed'>;
 
@@ -10,6 +48,8 @@ export interface JobFilter {
   keyword: string;
   /** Rỗng là mọi loại; 'Khác' là mọi loại ngoài JOB_TYPES. */
   type: string;
+  /** Rỗng là mọi tỉnh, thành. */
+  province: string;
   area: string;
   shifts: string[];
   /** Lương tối thiểu mỗi giờ, null là không lọc. */
@@ -19,6 +59,7 @@ export interface JobFilter {
 export const EMPTY_JOB_FILTER: JobFilter = {
   keyword: '',
   type: '',
+  province: '',
   area: '',
   shifts: [],
   minSalary: null,
@@ -32,6 +73,9 @@ export interface Job extends CompanyInfo {
   requirements: string;
   /** Lương theo giờ, đơn vị đồng. */
   salary: number;
+  /** Tỉnh, thành phố. Rỗng với tin đăng trước khi có mục này. */
+  province: string;
+  /** Phường, xã, đường hoặc khu vực cụ thể. */
   area: string;
   type: string;
   shifts: string[];
@@ -42,6 +86,8 @@ export interface Job extends CompanyInfo {
   acceptedCount: number;
   /** Tin đã đóng: không hiện trong danh sách, không nhận đơn. */
   closed: boolean;
+  /** Nhà tuyển dụng đã được duyệt tay, chụp lại lúc đăng hoặc sửa tin. */
+  verified: boolean;
 }
 
 export function remainingSlots(job: Job): number {

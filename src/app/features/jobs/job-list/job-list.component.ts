@@ -53,7 +53,7 @@ export class JobList {
   protected async load(): Promise<void> {
     const request = ++this.request;
     this.loading.set(true);
-    const jobs = await this.jobService.getLatest(100, this.filter());
+    const jobs = await this.jobService.getLatest(Infinity, this.filter());
     if (request === this.request) {
       this.jobs.set(jobs);
       this.loading.set(false);

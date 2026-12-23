@@ -3,6 +3,10 @@ main {
   margin: 0 auto;
   padding: 32px 16px;
 }
+app-lang-toggle {
+  display: flex;
+  justify-content: flex-end;
+}
 ion-segment,
 ion-checkbox,
 ion-input {

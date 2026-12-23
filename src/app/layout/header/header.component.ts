@@ -10,13 +10,15 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { personCircleOutline } from 'ionicons/icons';
 import { filter, map, startWith } from 'rxjs';
+import { LangToggle } from '../../shared/lang-toggle/lang-toggle.component';
 
 @Component({
   selector: 'app-header',
   imports: [
+    LangToggle,
     IonButton,
     IonButtons,
     IonHeader,
@@ -32,15 +34,7 @@ import { filter, map, startWith } from 'rxjs';
 })
 export class Header {
   private readonly router = inject(Router);
-  protected readonly translate = inject(TranslateService);
   protected readonly accountIcon = personCircleOutline;
-
-  protected toggleLang(): void {
-    const lang = this.translate.getCurrentLang() === 'en' ? 'vi' : 'en';
-    localStorage.setItem('lang', lang);
-    document.documentElement.lang = lang;
-    this.translate.use(lang);
-  }
 
   /** Tiêu đề lấy từ `title` của route đang mở. */
   protected readonly title = toSignal(

@@ -10,10 +10,13 @@ import {
   IonSpinner,
 } from '@ionic/angular';
 import { AuthService } from '../../../core/auth/auth.service';
+import { LangToggle } from '../../../shared/lang-toggle/lang-toggle.component';
 
 @Component({
   selector: 'app-login',
-  imports: [TranslatePipe, 
+  imports: [
+    LangToggle,
+    TranslatePipe, 
     ReactiveFormsModule,
     RouterLink,
     IonContent,

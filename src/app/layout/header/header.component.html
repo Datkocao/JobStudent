@@ -5,9 +5,7 @@
     </ion-buttons>
     <ion-title>{{ title() | translate }}</ion-title>
     <ion-buttons slot="end">
-      <ion-button aria-label="Tiếng Việt / English" (click)="toggleLang()">
-        {{ translate.getCurrentLang() === 'en' ? 'EN' : 'VI' }}
-      </ion-button>
+      <app-lang-toggle />
       <ion-button routerLink="/account" [attr.aria-label]="'account' | translate">
         <ion-icon slot="icon-only" [icon]="accountIcon" />
       </ion-button>

@@ -1,5 +1,6 @@
 <ion-content>
   <main>
+    <app-lang-toggle />
     <h1>{{ 'login' | translate }}</h1>
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <ion-input

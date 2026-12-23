@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { IonButton, IonIcon } from '@ionic/angular';
+import { TranslatePipe } from '@ngx-translate/core';
 import {
   calendarOutline,
   callOutline,
@@ -13,16 +14,16 @@ import { CvSnapshot } from '../../../models/application.model';
 /** CV trình bày theo mẫu hai cột. Mục nào trống thì ẩn. */
 @Component({
   selector: 'app-cv-view',
-  imports: [IonButton, IonIcon],
+  imports: [IonButton, IonIcon, TranslatePipe],
   template: `
     <div class="sheet">
       <div class="side">
         @if (cv().photo.startsWith('data:image/')) {
-          <img [src]="cv().photo" alt="Ảnh đại diện" width="160" height="160" />
+          <img [src]="cv().photo" [alt]="'profilePhoto' | translate" width="160" height="160" />
         }
-        <h4>Thông tin liên hệ</h4>
+        <h4>{{ 'contactInfo' | translate }}</h4>
         <p class="contact">
-          <ion-icon [icon]="icons.phone" aria-label="Số điện thoại" role="img" />
+          <ion-icon [icon]="icons.phone" [attr.aria-label]="'phone' | translate" role="img" />
           <a [href]="'tel:' + cv().phone">{{ cv().phone }}</a>
         </p>
         <p class="contact">
@@ -31,24 +32,24 @@ import { CvSnapshot } from '../../../models/application.model';
         </p>
         @if (birthday()) {
           <p class="contact">
-          <ion-icon [icon]="icons.birthday" aria-label="Ngày sinh" role="img" />
+          <ion-icon [icon]="icons.birthday" [attr.aria-label]="'birthday' | translate" role="img" />
           <span>{{ birthday() }}</span>
         </p>
         }
         @if (cv().address) {
           <p class="contact">
-          <ion-icon [icon]="icons.address" aria-label="Địa chỉ" role="img" />
+          <ion-icon [icon]="icons.address" [attr.aria-label]="'cvAddress' | translate" role="img" />
           <span>{{ cv().address }}</span>
         </p>
         }
         @if (isWebLink(cv().website)) {
           <p class="contact">
-          <ion-icon [icon]="icons.link" aria-label="Trang cá nhân" role="img" />
+          <ion-icon [icon]="icons.link" [attr.aria-label]="'personalPage' | translate" role="img" />
           <a [href]="cv().website" target="_blank" rel="noopener">{{ cv().website }}</a>
         </p>
         }
         @if (cv().skills.length) {
-          <h4>Kỹ năng</h4>
+          <h4>{{ 'skills' | translate }}</h4>
           <ul>
             @for (skill of cv().skills; track $index) {
               <li>{{ skill }}</li>
@@ -56,7 +57,7 @@ import { CvSnapshot } from '../../../models/application.model';
           </ul>
         }
         @if (cv().hobbies.length) {
-          <h4>Sở thích</h4>
+          <h4>{{ 'hobbies' | translate }}</h4>
           <ul>
             @for (hobby of cv().hobbies; track $index) {
               <li>{{ hobby }}</li>
@@ -74,7 +75,7 @@ import { CvSnapshot } from '../../../models/application.model';
           <p class="pre">{{ cv().summary }}</p>
         }
         @if (cv().education.length) {
-          <h4>Học vấn</h4>
+          <h4>{{ 'education' | translate }}</h4>
           @for (item of cv().education; track $index) {
             <p>
               <strong>{{ item.school }}</strong>
@@ -83,10 +84,10 @@ import { CvSnapshot } from '../../../models/application.model';
               }
             </p>
             @if (item.major) {
-              <p>Ngành học: {{ item.major }}</p>
+              <p>{{ 'major' | translate }}: {{ item.major }}</p>
             }
             @if (item.specialization) {
-              <p>Chuyên ngành: {{ item.specialization }}</p>
+              <p>{{ 'specialization' | translate }}: {{ item.specialization }}</p>
             }
             @if (item.gpa) {
               <p>GPA: {{ item.gpa }}</p>
@@ -94,11 +95,11 @@ import { CvSnapshot } from '../../../models/application.model';
           }
         }
         @if (cv().experience) {
-          <h4>Kinh nghiệm</h4>
+          <h4>{{ 'experience' | translate }}</h4>
           <p class="pre">{{ cv().experience }}</p>
         }
         @if (cv().projects.length) {
-          <h4>Hoạt động tiêu biểu</h4>
+          <h4>{{ 'activities' | translate }}</h4>
           @for (item of cv().projects; track $index) {
             <p>
               <strong>{{ item.name }}</strong>
@@ -107,19 +108,19 @@ import { CvSnapshot } from '../../../models/application.model';
               }
             </p>
             @if (item.role) {
-              <p><strong>Vai trò:</strong> {{ item.role }}</p>
+              <p><strong>{{ 'role' | translate }}:</strong> {{ item.role }}</p>
             }
             @if (item.description) {
-              <p class="pre"><strong>Mô tả:</strong> {{ item.description }}</p>
+              <p class="pre"><strong>{{ 'description' | translate }}:</strong> {{ item.description }}</p>
             }
             @if (item.tech) {
-              <p><strong>Kỹ năng:</strong> {{ item.tech }}</p>
+              <p><strong>{{ 'skills' | translate }}:</strong> {{ item.tech }}</p>
             }
             @if (item.status) {
-              <p><strong>Kết quả đạt được:</strong> {{ item.status }}</p>
+              <p><strong>{{ 'results' | translate }}:</strong> {{ item.status }}</p>
             }
             @if (isWebLink(item.link)) {
-              <p><strong>Link dự án:</strong> <a [href]="item.link" target="_blank" rel="noopener">{{ item.link }}</a></p>
+              <p><strong>{{ 'projectLink' | translate }}:</strong> <a [href]="item.link" target="_blank" rel="noopener">{{ item.link }}</a></p>
             }
           }
         }
@@ -127,14 +128,14 @@ import { CvSnapshot } from '../../../models/application.model';
     </div>
 
     @if (isDriveLink()) {
-      <p><a [href]="cv().cvUrl" target="_blank" rel="noopener">Mở CV PDF trên Google Drive</a></p>
+      <p><a [href]="cv().cvUrl" target="_blank" rel="noopener">{{ 'openCvDrive' | translate }}</a></p>
       @if (previewUrl(); as url) {
         <ion-button
           fill="outline"
           [attr.aria-expanded]="showPdf()"
           (click)="showPdf.set(!showPdf())"
         >
-          {{ showPdf() ? 'Ẩn file PDF' : 'Xem file PDF' }}
+          {{ (showPdf() ? 'hidePdf' : 'viewPdf') | translate }}
         </ion-button>
         @if (showPdf()) {
           <iframe [src]="url" title="CV PDF"></iframe>

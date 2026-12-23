@@ -1,0 +1,63 @@
+<a [routerLink]="['/jobs', jobId]">← {{ 'backToJob' | translate }}</a>
+<h1>{{ 'applicantsTitle' | translate }}</h1>
+
+@if (loading()) {
+  <app-skeleton [count]="5" />
+} @else if (job() === null || items() === null) {
+  <app-empty-state title="applicantListError" message="pleaseRetry" />
+  <ion-button expand="block" (click)="load()">{{ 'retry' | translate }}</ion-button>
+} @else {
+  <p role="status">
+    {{ 'applicantJobStatus' | translate: { title: job()!.title, left: slots(job()!), total: job()!.quantity } }}
+  </p>
+  @for (item of items(); track item.id) {
+    <article>
+      <h2>
+        {{ item.cv.fullName }} · {{ labels[item.status] | translate }}
+      </h2>
+      <p>
+        <a [href]="'tel:' + item.cv.phone">{{ item.cv.phone }}</a> ·
+        <a [href]="'mailto:' + item.cv.email">{{ item.cv.email }}</a>
+      </p>
+      <p>
+        {{ 'skillsLabel' | translate }}
+        {{ item.cv.skills.join(', ') || ('noValue' | translate) }}
+      </p>
+      <p class="pre">
+        {{ 'experienceLabel' | translate }}
+        {{ item.cv.experience || ('noValue' | translate) }}
+      </p>
+      <p>
+        {{ 'availabilityLabel' | translate }}
+        {{ item.cv.availability.length ? (item.cv.availability | label) : ('noValue' | translate) }}
+      </p>
+      @if (matches(item); as matched) {
+        <p>
+          <strong>{{ 'matchesAvailability' | translate: { shifts: matched } }}</strong>
+        </p>
+      }
+      @if (isDriveLink(item.cv.cvUrl)) {
+        <p>
+          <a [href]="item.cv.cvUrl" target="_blank" rel="noopener">{{ 'openCv' | translate }}</a>
+        </p>
+      }
+      @if (item.status === 'pending') {
+        <ion-button [disabled]="busy() || slots(job()!) === 0" (click)="accept(item)">
+          {{ 'accept' | translate }}
+        </ion-button>
+        <ion-button color="danger" fill="outline" [disabled]="busy()" (click)="reject(item)">
+          {{ 'reject' | translate }}
+        </ion-button>
+      } @else if (item.status === 'accepted') {
+        @if (item.message) {
+          <p>{{ 'messageSentLabel' | translate }} {{ item.message }}</p>
+        }
+        <ion-button fill="outline" [disabled]="busy()" (click)="cancel(item)">
+          {{ 'cancelAccept' | translate }}
+        </ion-button>
+      }
+    </article>
+  } @empty {
+    <app-empty-state title="noApplicants" message="noApplicantsMessage" />
+  }
+}

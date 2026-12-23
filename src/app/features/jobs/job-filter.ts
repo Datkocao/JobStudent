@@ -13,11 +13,12 @@ export function filterJobs(jobs: readonly Job[], filter: JobFilter): Job[] {
 
   return jobs.filter((job) => {
     const text = normalize(
-      [job.title, job.type, job.area, job.description, job.requirements].join(' '),
+      [job.title, job.type, job.area, job.province, job.description, job.requirements].join(' '),
     );
     return (
       words.every((word) => text.includes(word)) &&
       (filter.type !== 'Khác' || !listed.includes(job.type)) &&
+      (filter.province === '' || job.province === filter.province) &&
       normalize(job.area).includes(area) &&
       (filter.minSalary === null || job.salary >= filter.minSalary)
     );

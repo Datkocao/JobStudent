@@ -1,6 +1,6 @@
 import { Component, computed, model, signal } from '@angular/core';
 import { IonButton, IonInput, IonSearchbar, IonSelect, IonSelectOption } from '@ionic/angular';
-import { EMPTY_JOB_FILTER, JOB_TYPES, JobFilter, SHIFTS } from '../../../models/job.model';
+import { EMPTY_JOB_FILTER, JOB_TYPES, JobFilter, PROVINCES, SHIFTS } from '../../../models/job.model';
 import { parseSalary } from '../job-format';
 
 /** Ô tìm từ khóa và bộ lọc. Dùng hai chiều: `<app-job-search [(filter)]="filter" />`. */
@@ -52,8 +52,22 @@ import { parseSalary } from '../job-format';
             <ion-select-option [value]="shift">{{ shift }}</ion-select-option>
           }
         </ion-select>
+        <ion-select
+          label="Tỉnh/Thành phố"
+          labelPlacement="stacked"
+          fill="outline"
+          cancelText="Hủy"
+          okText="Chọn"
+          [value]="filter().province"
+          (ionChange)="patch({ province: $event.detail.value })"
+        >
+          <ion-select-option value="">Tất cả</ion-select-option>
+          @for (province of provinces; track province) {
+            <ion-select-option [value]="province">{{ province }}</ion-select-option>
+          }
+        </ion-select>
         <ion-input
-          label="Khu vực"
+          label="Khu vực (phường, xã, đường)"
           labelPlacement="stacked"
           fill="outline"
           [debounce]="300"
@@ -88,11 +102,12 @@ export class JobSearch {
   readonly filter = model.required<JobFilter>();
 
   protected readonly types = JOB_TYPES;
+  protected readonly provinces = PROVINCES;
   protected readonly shifts = SHIFTS;
   protected readonly open = signal(false);
   protected readonly activeCount = computed(() => {
-    const { type, area, shifts, minSalary } = this.filter();
-    return [type, area.trim(), shifts.length, minSalary !== null].filter(Boolean).length;
+    const { type, province, area, shifts, minSalary } = this.filter();
+    return [type, province, area.trim(), shifts.length, minSalary !== null].filter(Boolean).length;
   });
 
   protected patch(change: Partial<JobFilter>): void {

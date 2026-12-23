@@ -12,6 +12,8 @@ import { IonButton, IonInput, IonInputPasswordToggle } from '@ionic/angular';
 import { AuthService } from '../../core/auth/auth.service';
 import { ToastService } from '../../shared/toast/toast.service';
 import { ProfileService } from '../profile/profile.service';
+import { MyCv } from './my-cv.component';
+import { NotificationList } from './notification-list.component';
 
 function matchNext(control: AbstractControl): ValidationErrors | null {
   return control.value === control.parent?.get('next')?.value ? null : { mismatch: true };
@@ -19,10 +21,22 @@ function matchNext(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-account',
-  imports: [ReactiveFormsModule, IonButton, IonInput, IonInputPasswordToggle],
+  imports: [
+    ReactiveFormsModule,
+    IonButton,
+    IonInput,
+    IonInputPasswordToggle,
+    NotificationList,
+    MyCv,
+  ],
   template: `
     <h1>Tài khoản</h1>
     <p>{{ user?.email }} · {{ isEmployer ? 'Nhà tuyển dụng' : 'Sinh viên' }}</p>
+
+    <app-notification-list />
+    @if (!isEmployer) {
+      <app-my-cv />
+    }
 
     <form [formGroup]="infoForm" (ngSubmit)="saveInfo()" novalidate>
       <h2>Thông tin cá nhân</h2>

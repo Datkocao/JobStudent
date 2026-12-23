@@ -24,3 +24,26 @@ export function unseen(
     return key && !seen.has(key) ? [{ application, key }] : [];
   });
 }
+
+export interface Notice {
+  application: Application;
+  isNew: boolean;
+}
+
+/** Danh sách thông báo: mục chưa xem lên đầu, sau đó đơn nộp gần nhất. */
+export function notices(
+  role: UserRole,
+  applications: readonly Application[],
+  seen: ReadonlySet<string>,
+): Notice[] {
+  return applications
+    .flatMap((application) => {
+      const key = noticeKey(role, application);
+      return key ? [{ application, isNew: !seen.has(key) }] : [];
+    })
+    .sort(
+      (a, b) =>
+        Number(b.isNew) - Number(a.isNew) ||
+        b.application.createdAt.getTime() - a.application.createdAt.getTime(),
+    );
+}

@@ -17,6 +17,7 @@ import {
 import { firebaseErrorMessage } from '../../core/firebase-error';
 import { Application, CvSnapshot } from '../../models/application.model';
 import { Job } from '../../models/job.model';
+import { toStudentProfile } from '../../models/user.model';
 import { ToastService } from '../../shared/toast/toast.service';
 
 @Service()
@@ -162,7 +163,7 @@ export function toApplication(id: string, data: DocumentData): Application {
     jobTitle: data['jobTitle'],
     companyName: data['companyName'] ?? '',
     contactPhone: data['contactPhone'] ?? '',
-    cv: data['cv'],
+    cv: { ...toStudentProfile(data['cv'] ?? {}), email: data['cv']?.['email'] ?? '' },
     status: data['status'],
     message: data['message'] ?? '',
     createdAt: data['createdAt']?.toDate() ?? new Date(),

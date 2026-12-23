@@ -11,7 +11,7 @@ import { ToastService } from '../../../shared/toast/toast.service';
 import { ApplicationService } from '../../applications/application.service';
 import { injectAvailability } from '../../profile/availability';
 import { ProfileService } from '../../profile/profile.service';
-import { formatDate, formatSalary } from '../job-format';
+import { formatArea, formatDate, formatSalary } from '../job-format';
 import { JobService } from '../job.service';
 
 @Component({
@@ -24,6 +24,9 @@ import { JobService } from '../job.service';
       <app-skeleton [count]="6" />
     } @else if (job(); as job) {
       <h1>{{ job.title }}</h1>
+      @if (job.verified) {
+        <p><strong>✓ Nhà tuyển dụng đã xác thực</strong></p>
+      }
       @if (isOwner()) {
         <ion-button [routerLink]="['/jobs', job.id, 'edit']">Sửa tin</ion-button>
         <ion-button [routerLink]="['/jobs', job.id, 'applicants']">
@@ -47,7 +50,7 @@ import { JobService } from '../job.service';
         <dt>Lương</dt>
         <dd>{{ formatSalary(job.salary) }}</dd>
         <dt>Khu vực</dt>
-        <dd>{{ job.area }}</dd>
+        <dd>{{ formatArea(job.area, job.province) }}</dd>
         <dt>Loại việc</dt>
         <dd>{{ job.type }}</dd>
         <dt>Ca làm</dt>
@@ -119,6 +122,7 @@ export class JobDetail {
 
   protected readonly formatSalary = formatSalary;
   protected readonly formatDate = formatDate;
+  protected readonly formatArea = formatArea;
   protected readonly availability = injectAvailability();
   protected readonly loading = signal(true);
   protected readonly job = signal<Job | null>(null);
@@ -176,11 +180,11 @@ export class JobDetail {
       const edit = await this.confirmDialog.confirm({
         header: 'Hồ sơ chưa đủ',
         message:
-          'Cần họ tên, số điện thoại và ít nhất một trong: kỹ năng, kinh nghiệm, link CV.',
+          'Cần họ tên, số điện thoại và ít nhất một trong: kỹ năng, kinh nghiệm, học vấn, hoạt động tiêu biểu, link CV.',
         confirmText: 'Hoàn thiện hồ sơ',
       });
       if (edit) {
-        await this.router.navigateByUrl('/profile');
+        await this.router.navigateByUrl('/profile?sua=1');
       }
       return;
     }

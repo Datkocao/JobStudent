@@ -8,7 +8,7 @@ import {
   IonCardTitle,
 } from '@ionic/angular';
 import { isListed, Job, matchingShifts, remainingSlots } from '../../../models/job.model';
-import { formatSalary } from '../job-format';
+import { formatArea, formatSalary } from '../job-format';
 
 @Component({
   selector: 'app-job-card',
@@ -18,9 +18,12 @@ import { formatSalary } from '../job-format';
       <ion-card>
         <ion-card-header>
           <ion-card-title>{{ job().title }}</ion-card-title>
-          <ion-card-subtitle>{{ job().type }} · {{ job().area }}</ion-card-subtitle>
+          <ion-card-subtitle>{{ job().type }} · {{ formatArea(job().area, job().province) }}</ion-card-subtitle>
         </ion-card-header>
         <ion-card-content>
+          @if (job().verified) {
+            <p><strong>✓ Nhà tuyển dụng đã xác thực</strong></p>
+          }
           <strong>{{ salary() }}</strong> · Ca {{ job().shifts.join(', ') }}
           @if (matches().length) {
             <p class="match">Khớp lịch rảnh: {{ matches().join(', ') }}</p>
@@ -47,6 +50,7 @@ import { formatSalary } from '../job-format';
   `,
 })
 export class JobCard {
+  protected readonly formatArea = formatArea;
   readonly job = input.required<Job>();
   /** Lịch rảnh của sinh viên đang xem, để đánh dấu ca khớp. */
   readonly availability = input<readonly string[]>([]);

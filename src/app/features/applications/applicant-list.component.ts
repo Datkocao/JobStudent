@@ -8,11 +8,12 @@ import { ConfirmDialogService } from '../../shared/confirm-dialog/confirm-dialog
 import { EmptyState } from '../../shared/empty-state/empty-state.component';
 import { Skeleton } from '../../shared/skeleton/skeleton.component';
 import { JobService } from '../jobs/job.service';
+import { CvView } from '../profile/cv-view/cv-view.component';
 import { ApplicationService } from './application.service';
 
 @Component({
   selector: 'app-applicant-list',
-  imports: [RouterLink, IonButton, EmptyState, Skeleton],
+  imports: [RouterLink, IonButton, EmptyState, Skeleton, CvView],
   template: `
     <a [routerLink]="['/jobs', jobId]">← Quay lại tin</a>
     <h1>Ứng viên</h1>
@@ -33,14 +34,19 @@ import { ApplicationService } from './application.service';
             <a [href]="'tel:' + item.cv.phone">{{ item.cv.phone }}</a> ·
             <a [href]="'mailto:' + item.cv.email">{{ item.cv.email }}</a>
           </p>
-          <p>Kỹ năng: {{ item.cv.skills.join(', ') || 'chưa có' }}</p>
-          <p class="pre">Kinh nghiệm: {{ item.cv.experience || 'chưa có' }}</p>
           <p>Lịch rảnh: {{ item.cv.availability.join(', ') || 'chưa có' }}</p>
           @if (matches(item); as matched) {
             <p><strong>Khớp lịch rảnh: {{ matched }}</strong></p>
           }
-          @if (isDriveLink(item.cv.cvUrl)) {
-            <p><a [href]="item.cv.cvUrl" target="_blank" rel="noopener">Mở CV PDF</a></p>
+          <ion-button
+            fill="clear"
+            [attr.aria-expanded]="openId() === item.id"
+            (click)="openId.set(openId() === item.id ? '' : item.id)"
+          >
+            {{ openId() === item.id ? 'Ẩn CV' : 'Xem CV' }}
+          </ion-button>
+          @if (openId() === item.id) {
+            <app-cv-view [cv]="item.cv" />
           }
           @if (item.status === 'pending') {
             <ion-button [disabled]="busy() || slots(job()!) === 0" (click)="accept(item)">
@@ -71,9 +77,6 @@ import { ApplicationService } from './application.service';
     h2 {
       font-size: 1.125rem;
     }
-    .pre {
-      white-space: pre-line;
-    }
   `,
 })
 export class ApplicantList {
@@ -87,6 +90,8 @@ export class ApplicantList {
   protected readonly slots = remainingSlots;
   protected readonly loading = signal(true);
   protected readonly busy = signal(false);
+  /** Đơn đang mở CV. */
+  protected readonly openId = signal('');
   protected readonly job = signal<Job | null>(null);
   protected readonly items = signal<Application[] | null>(null);
 
@@ -106,11 +111,6 @@ export class ApplicantList {
 
   protected matches(item: Application): string {
     return matchingShifts(this.job()?.shifts ?? [], item.cv.availability).join(', ');
-  }
-
-  /** Link do sinh viên gửi, chỉ mở nếu đúng là Google Drive. */
-  protected isDriveLink(url: string): boolean {
-    return url.startsWith('https://drive.google.com/');
   }
 
   protected async accept(item: Application): Promise<void> {

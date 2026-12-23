@@ -28,11 +28,15 @@ export interface Application {
   createdAt: Date;
 }
 
-/** Đủ để nộp: có họ tên, sđt và ít nhất một trong kỹ năng, kinh nghiệm, link CV. */
+/** Đủ để nộp: có họ tên, sđt và ít nhất một trong kỹ năng, kinh nghiệm, học vấn, dự án, link CV. */
 export function isProfileReady(profile: StudentProfile): boolean {
   return Boolean(
     profile.fullName.trim() &&
       profile.phone.trim() &&
-      (profile.skills.length || profile.experience.trim() || profile.cvUrl),
+      (profile.skills.length ||
+        profile.experience.trim() ||
+        profile.education.length ||
+        profile.projects.length ||
+        profile.cvUrl),
   );
 }

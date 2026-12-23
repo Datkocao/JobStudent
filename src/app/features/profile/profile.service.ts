@@ -8,7 +8,7 @@ import {
   updateDoc,
 } from '@angular/fire/firestore';
 import { firebaseErrorMessage } from '../../core/firebase-error';
-import { CompanyInfo, StudentProfile } from '../../models/user.model';
+import { CompanyInfo, StudentProfile, toStudentProfile } from '../../models/user.model';
 import { ToastService } from '../../shared/toast/toast.service';
 
 @Service()
@@ -20,16 +20,18 @@ export class ProfileService {
   async get(uid: string): Promise<StudentProfile | null> {
     try {
       const data = (await getDoc(doc(this.firestore, 'users', uid))).data();
-      return data
-        ? {
-            fullName: data['fullName'] ?? '',
-            phone: data['phone'] ?? '',
-            skills: data['skills'] ?? [],
-            experience: data['experience'] ?? '',
-            availability: data['availability'] ?? [],
-            cvUrl: data['cvUrl'] ?? '',
-          }
-        : null;
+      return data ? toStudentProfile(data) : null;
+    } catch (error) {
+      this.report(error);
+      return null;
+    }
+  }
+
+  /** Trường verified được đặt tay trong Firebase Console. Trả về null nếu tải lỗi. */
+  async isVerified(uid: string): Promise<boolean | null> {
+    try {
+      const data = (await getDoc(doc(this.firestore, 'users', uid))).data();
+      return data?.['verified'] === true;
     } catch (error) {
       this.report(error);
       return null;

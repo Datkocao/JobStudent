@@ -19,7 +19,8 @@ import {
   IonTextarea,
 } from '@ionic/angular';
 import { AuthService } from '../../../core/auth/auth.service';
-import { JOB_TYPES, JobInput, PROVINCES, SHIFTS } from '../../../models/job.model';
+import { Employment, JOB_TYPES, JobInput, PROVINCES, SHIFTS } from '../../../models/job.model';
+import { minWage, WardRegions } from '../../../models/min-wage';
 import { EmptyState } from '../../../shared/empty-state/empty-state.component';
 import { Skeleton } from '../../../shared/skeleton/skeleton.component';
 import { ToastService } from '../../../shared/toast/toast.service';
@@ -91,6 +92,8 @@ export class JobPost {
     type: ['', Validators.required],
     customType: this.fb.control({ value: '', disabled: true }, NOT_BLANK),
     province: ['', Validators.required],
+    ward: ['', Validators.required],
+    employment: this.fb.control<Employment>('part'),
     area: ['', NOT_BLANK],
     salary: ['', [Validators.required, salaryFormat]],
     shifts: this.fb.control<string[]>([], Validators.required),
@@ -110,7 +113,33 @@ export class JobPost {
   private readonly type = toSignal(this.form.controls.type.valueChanges, { initialValue: '' });
   protected readonly isOther = computed(() => this.type() === OTHER_TYPE);
 
+  private readonly regions = signal<WardRegions>({});
+  private readonly province = toSignal(this.form.controls.province.valueChanges, { initialValue: '' });
+  private readonly ward = toSignal(this.form.controls.ward.valueChanges, { initialValue: '' });
+  private readonly salary = toSignal(this.form.controls.salary.valueChanges, { initialValue: '' });
+  protected readonly employment = toSignal(this.form.controls.employment.valueChanges, {
+    initialValue: 'part' as Employment,
+  });
+  protected readonly wards = computed(() => Object.keys(this.regions()[this.province()] ?? {}));
+  protected readonly floor = computed(() =>
+    minWage(this.regions(), this.province(), this.ward(), this.employment()),
+  );
+  protected readonly belowFloor = computed(() => {
+    const amount = parseSalary(this.salary(), this.employment());
+    const floor = this.floor();
+    return amount !== null && floor !== null && amount < floor;
+  });
+
   constructor() {
+    void this.loadRegions();
+    // Đổi hình thức thì đơn vị lương đổi theo, nên nhập lại.
+    this.form.controls.employment.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.form.controls.salary.setValue(''));
+    // Đổi tỉnh thì chọn lại xã, phường.
+    this.form.controls.province.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.form.controls.ward.setValue(''));
     // Chỉ bắt buộc nhập loại cụ thể khi chọn "Khác".
     this.form.controls.type.valueChanges.pipe(takeUntilDestroyed()).subscribe((type) => {
       const custom = this.form.controls.customType;
@@ -129,7 +158,7 @@ export class JobPost {
 
   protected formatSalaryInput(): void {
     const control = this.form.controls.salary;
-    const amount = parseSalary(control.value);
+    const amount = parseSalary(control.value, this.form.controls.employment.value);
     if (amount !== null) {
       control.setValue(amount.toLocaleString('vi-VN'));
     }
@@ -137,7 +166,7 @@ export class JobPost {
 
   protected async submit(): Promise<void> {
     const user = this.auth.user();
-    if (this.form.invalid || !user) {
+    if (this.form.invalid || this.belowFloor() || !user) {
       this.form.markAllAsTouched();
       return;
     }
@@ -146,8 +175,10 @@ export class JobPost {
       title: value.title.trim(),
       type: value.type === OTHER_TYPE ? value.customType.trim() : value.type,
       province: value.province,
+      ward: value.ward,
+      employment: value.employment,
       area: value.area.trim(),
-      salary: parseSalary(value.salary)!,
+      salary: parseSalary(value.salary, value.employment)!,
       shifts: value.shifts,
       quantity: Number(value.quantity),
       deadline: toDeadline(value.deadline),
@@ -190,6 +221,19 @@ export class JobPost {
     this.saving.set(false);
   }
 
+  private async loadRegions(): Promise<void> {
+    try {
+      const response = await fetch('data/wards.json');
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      this.regions.set((await response.json()) as WardRegions);
+    } catch (error) {
+      console.error(error);
+      void this.toast.error('wardLoadError');
+    }
+  }
+
   private async load(id: string): Promise<void> {
     const job = await this.jobService.getById(id);
     if (job && job.employerId === this.auth.user()?.uid) {
@@ -206,6 +250,8 @@ export class JobPost {
         type: listed ? job.type : OTHER_TYPE,
         customType: listed ? '' : job.type,
         province: job.province,
+        ward: job.ward,
+        employment: job.employment,
         area: job.area,
         salary: job.salary.toLocaleString('vi-VN'),
         shifts: job.shifts,

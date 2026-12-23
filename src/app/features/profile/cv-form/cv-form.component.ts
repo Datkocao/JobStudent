@@ -15,6 +15,7 @@ import { CvView } from '../cv-view/cv-view.component';
 import { resizePhoto } from '../photo';
 import { ProfileService } from '../profile.service';
 
+const NOT_BLANK = [Validators.required, Validators.pattern(/\S/)];
 const WEB_LINK = /^\s*https?:\/\/\S+\s*$/;
 
 /** Mỗi dòng một mục. */
@@ -78,13 +79,13 @@ export class CvForm {
   protected readonly form = this.fb.group({
     fullName: ['', [Validators.required, Validators.pattern(/\S/)]],
     phone: ['', [Validators.required, Validators.pattern(/^0\d{9}$/)]],
-    skills: [''],
+    skills: ['', NOT_BLANK],
     experience: [''],
     cvUrl: ['', Validators.pattern(/^\s*https:\/\/drive\.google\.com\/\S+\s*$/)],
     headline: [''],
     summary: [''],
-    birthday: [''],
-    address: [''],
+    birthday: ['', Validators.required],
+    address: ['', NOT_BLANK],
     website: ['', Validators.pattern(WEB_LINK)],
     hobbies: [''],
     education: this.fb.array<ReturnType<CvForm['educationGroup']>>([]),
@@ -124,6 +125,10 @@ export class CvForm {
         projects: [],
       });
       profile.education.forEach((item) => this.addEducation(item));
+      // Luôn có sẵn một ô trường học vì đây là mục bắt buộc.
+      if (!this.education.length) {
+        this.addEducation();
+      }
       profile.projects.forEach((item) => this.addProject(item));
       this.photo.set(profile.photo);
       this.availability.set(profile.availability);
@@ -154,9 +159,9 @@ export class CvForm {
 
   private educationGroup(value?: Education) {
     return this.fb.group({
-      school: value?.school ?? '',
-      period: value?.period ?? '',
-      major: value?.major ?? '',
+      school: [value?.school ?? '', NOT_BLANK],
+      period: [value?.period ?? '', NOT_BLANK],
+      major: [value?.major ?? '', NOT_BLANK],
       specialization: value?.specialization ?? '',
       gpa: value?.gpa ?? '',
     });

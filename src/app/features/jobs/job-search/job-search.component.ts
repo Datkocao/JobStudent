@@ -20,8 +20,8 @@ export class JobSearch {
   protected readonly shifts = SHIFTS;
   protected readonly open = signal(false);
   protected readonly activeCount = computed(() => {
-    const { type, province, area, shifts, minSalary } = this.filter();
-    return [type, province, area.trim(), shifts.length, minSalary !== null].filter(Boolean).length;
+    const { type, province, area, shifts, employment } = this.filter();
+    return [type, province, area.trim(), shifts.length, employment].filter(Boolean).length;
   });
 
   protected patch(change: Partial<JobFilter>): void {
@@ -32,7 +32,11 @@ export class JobSearch {
     this.filter.set(EMPTY_JOB_FILTER);
   }
 
-  protected toSalary(value: string | number | null | undefined): number | null {
-    return parseSalary(String(value ?? ''));
+  protected setSalary(key: 'salaryFrom' | 'salaryTo', event: CustomEvent): void {
+    const input = event.target as HTMLIonInputElement;
+    const amount = parseSalary(String(input.value ?? ''), this.filter().employment || 'part');
+    // Ghi thẳng vào ô, vì giá trị lọc có thể không đổi (đang 30.000 mà gõ lại "30").
+    input.value = amount?.toLocaleString('vi-VN') ?? '';
+    this.patch({ [key]: amount });
   }
 }

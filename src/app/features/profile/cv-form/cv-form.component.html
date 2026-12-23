@@ -64,6 +64,7 @@
 
     <ion-input
       formControlName="birthday"
+      [errorText]="'birthdayRequired' | translate"
       [label]="'birthday' | translate"
       labelPlacement="stacked"
       fill="outline"
@@ -72,6 +73,7 @@
 
     <ion-input
       formControlName="address"
+      [errorText]="'addressRequired' | translate"
       [label]="'cvAddress' | translate"
       labelPlacement="stacked"
       fill="outline"
@@ -90,6 +92,7 @@
 
     <ion-textarea
       formControlName="skills"
+      [errorText]="'skillsRequired' | translate"
       [label]="'skills' | translate"
       labelPlacement="stacked"
       fill="outline"
@@ -115,18 +118,21 @@
           <legend>{{ 'school' | translate }} {{ i + 1 }}</legend>
           <ion-input
             formControlName="school"
+            [errorText]="'schoolRequired' | translate"
             [label]="'school' | translate"
             labelPlacement="stacked"
             fill="outline"
           />
           <ion-input
             formControlName="period"
+            [errorText]="'periodRequired' | translate"
             [label]="'studyPeriod' | translate"
             labelPlacement="stacked"
             fill="outline"
           />
           <ion-input
             formControlName="major"
+            [errorText]="'majorRequired' | translate"
             [label]="'major' | translate"
             labelPlacement="stacked"
             fill="outline"
@@ -143,7 +149,7 @@
             labelPlacement="stacked"
             fill="outline"
           />
-          <ion-button fill="clear" color="danger" (click)="education.removeAt(i)">{{ 'removeEntry' | translate }}</ion-button>
+          <ion-button fill="clear" color="danger" [disabled]="education.length === 1" (click)="education.removeAt(i)">{{ 'removeEntry' | translate }}</ion-button>
         </fieldset>
       }
     </div>

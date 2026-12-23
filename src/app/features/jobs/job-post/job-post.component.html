@@ -49,6 +49,20 @@
         <ion-select-option [value]="province">{{ province }}</ion-select-option>
       }
     </ion-select>
+    <ion-select
+      formControlName="ward"
+      interface="modal"
+      [label]="'ward' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [cancelText]="'cancel' | translate"
+      [okText]="'select' | translate"
+      [errorText]="'wardRequired' | translate"
+    >
+      @for (ward of wards(); track ward) {
+        <ion-select-option [value]="ward">{{ ward }}</ion-select-option>
+      }
+    </ion-select>
     <ion-input
       formControlName="area"
       [label]="'areaDetail' | translate"
@@ -56,19 +70,35 @@
       fill="outline"
       [errorText]="'areaRequired' | translate"
     />
+    <ion-select
+      formControlName="employment"
+      [label]="'employment' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [cancelText]="'cancel' | translate"
+      [okText]="'select' | translate"
+    >
+      <ion-select-option value="part">{{ 'partTime' | translate }}</ion-select-option>
+      <ion-select-option value="full">{{ 'fullTime' | translate }}</ion-select-option>
+    </ion-select>
     <ion-input
       formControlName="salary"
       type="text"
       inputmode="numeric"
-      [label]="'hourlySalary' | translate"
+      [label]="(employment() === 'full' ? 'monthlySalary' : 'hourlySalary') | translate"
       labelPlacement="stacked"
       fill="outline"
-      [helperText]="'hourlySalaryHelp' | translate"
+      [helperText]="(employment() === 'full' ? 'monthlySalaryHelp' : 'hourlySalaryHelp') | translate"
       [errorText]="'invalidSalary' | translate"
       (ionBlur)="formatSalaryInput()"
     >
       <span slot="end">{{ 'currency' | translate }}</span>
     </ion-input>
+    @if (floor(); as min) {
+      <p [attr.role]="belowFloor() ? 'alert' : null">
+        {{ (belowFloor() ? 'belowMinWage' : 'minWageHint') | translate: { amount: min.toLocaleString('vi-VN') } }}
+      </p>
+    }
     <ion-select
       formControlName="shifts"
       [multiple]="true"

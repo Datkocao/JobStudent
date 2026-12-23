@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../core/auth/auth.service';
 import { BadgeService } from '../../core/notifications/badge.service';
 import { STATUS_LABELS } from '../../models/application.model';
@@ -9,30 +10,34 @@ import { formatDate } from '../jobs/job-format';
 /** Thông báo trong app: kết quả đơn (sinh viên), đơn đang chờ duyệt (nhà tuyển dụng). */
 @Component({
   selector: 'app-notification-list',
-  imports: [RouterLink, Skeleton],
+  imports: [RouterLink, Skeleton, TranslatePipe],
   template: `
     <section aria-labelledby="notice-title">
-      <h2 id="notice-title">Thông báo</h2>
+      <h2 id="notice-title">{{ 'notifications' | translate }}</h2>
       @if (items(); as list) {
         <ul>
           @for (item of list.slice(0, 20); track item.application.id) {
             <li>
               @if (isEmployer()) {
                 <a [routerLink]="['/jobs', item.application.jobId, 'applicants']">
-                  {{ item.application.cv.fullName }} ứng tuyển {{ item.application.jobTitle }}
+                  {{
+                    'applicantNotice'
+                      | translate
+                        : { name: item.application.cv.fullName, job: item.application.jobTitle }
+                  }}
                 </a>
               } @else {
                 <a routerLink="/applications">
-                  {{ item.application.jobTitle }}: {{ labels[item.application.status] }}
+                  {{ item.application.jobTitle }}: {{ labels[item.application.status] | translate }}
                 </a>
               }
               @if (item.isNew) {
-                <strong>(Mới)</strong>
+                <strong>({{ 'newMark' | translate }})</strong>
               }
-              <small>Đơn nộp ngày {{ formatDate(item.application.createdAt) }}</small>
+              <small>{{ 'appliedOn' | translate: { date: formatDate(item.application.createdAt) } }}</small>
             </li>
           } @empty {
-            <li>Chưa có thông báo.</li>
+            <li>{{ 'noNotifications' | translate }}</li>
           }
         </ul>
       } @else {

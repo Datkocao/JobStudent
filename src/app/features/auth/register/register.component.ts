@@ -23,6 +23,7 @@ import {
 } from '@ionic/angular';
 import { AuthService } from '../../../core/auth/auth.service';
 import { UserRole } from '../../../models/user.model';
+import { LangToggle } from '../../../shared/lang-toggle/lang-toggle.component';
 
 function matchPassword(control: AbstractControl): ValidationErrors | null {
   const password = control.parent?.get('password')?.value;
@@ -31,7 +32,7 @@ function matchPassword(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-register',
-  imports: [TranslatePipe, 
+  imports: [LangToggle, TranslatePipe, 
     ReactiveFormsModule,
     RouterLink,
     IonContent,

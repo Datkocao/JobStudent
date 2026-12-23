@@ -1,5 +1,6 @@
 <ion-content>
   <main>
+    <app-lang-toggle />
     <h1>{{ 'register' | translate }}</h1>
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <p id="role-label">{{ 'youAre' | translate }}</p>

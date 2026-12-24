@@ -1,25 +1,42 @@
-<a [routerLink]="['/jobs', job().id]">
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>{{ job().title }}</ion-card-title>
-      <ion-card-subtitle>{{ job().type | label }} · {{ formatArea(job().area, job().province, job().ward) }}</ion-card-subtitle>
-    </ion-card-header>
-    <ion-card-content>
+<a [routerLink]="['/jobs', job().id]" class="job-link">
+  <ion-card class="job-card" [class.is-inactive]="!!note()">
+    <div class="job-top">
+      <div class="job-head">
+        <span class="job-logo" aria-hidden="true">{{ initials() }}</span>
+        <div class="job-titles">
+          <h3 class="job-title">{{ job().title }}</h3>
+          <p class="job-sub">
+            {{ job().companyName ? job().companyName + ' · ' : '' }}{{ formatArea(job().area, job().province, job().ward) }}
+          </p>
+        </div>
+      </div>
       @if (job().verified) {
-        <p><strong>✓ {{ 'verifiedEmployer' | translate }}</strong></p>
+        <span class="app-badge app-badge--primary">✓ {{ 'verifiedEmployer' | translate }}</span>
+      } @else if (note()) {
+        <span class="app-badge app-badge--muted">{{ note() | translate }}</span>
       }
-      <strong>
+    </div>
+
+    <div class="job-tags">
+      <span class="app-chip">{{ job().type | label }}</span>
+      <span class="app-chip">{{ 'shiftList' | translate: { shifts: (job().shifts | label) } }}</span>
+      @if (matches().length) {
+        <span class="app-badge app-badge--success">
+          ● {{ 'matchesAvailability' | translate: { shifts: (matches() | label) } }}
+        </span>
+      }
+      @if (job().verified && note()) {
+        <span class="app-badge app-badge--muted">{{ note() | translate }}</span>
+      }
+    </div>
+
+    <div class="job-foot">
+      <strong class="job-salary">
         {{ (job().employment === 'full' ? 'salaryPerMonth' : 'salaryPerHour') | translate: { amount: job().salary.toLocaleString('vi-VN') } }}
       </strong>
-      · {{ 'shiftList' | translate: { shifts: (job().shifts | label) } }}
-      @if (matches().length) {
-        <p class="match">
-          {{ 'matchesAvailability' | translate: { shifts: (matches() | label) } }}
-        </p>
-      }
-      @if (note()) {
-        <p>{{ note() | translate }}</p>
-      }
-    </ion-card-content>
+      <span class="job-slots">
+        {{ 'slotsLeft' | translate: { left: slotsLeft(), total: job().quantity } }}
+      </span>
+    </div>
   </ion-card>
 </a>

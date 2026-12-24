@@ -1,16 +1,29 @@
-<h1>{{ 'hello' | translate: { name: user()?.fullName } }}</h1>
-<h2>{{ 'latestJobs' | translate }}</h2>
+<section class="hero-banner">
+  <div class="hero-copy">
+    <h1>{{ 'hello' | translate: { name: user()?.fullName } }}</h1>
+    <p>{{ 'latestJobs' | translate }}</p>
+  </div>
+  <a routerLink="/jobs" class="hero-cta">{{ 'viewAllJobs' | translate }} →</a>
+</section>
+
+<div class="section-head">
+  <h2>{{ 'latestJobs' | translate }}</h2>
+  <a routerLink="/jobs" class="section-link">{{ 'viewAllJobs' | translate }} →</a>
+</div>
 
 @if (loading()) {
-  <app-skeleton variant="card" [count]="3" />
+  <div class="app-jobs-grid">
+    <app-skeleton variant="card" [count]="2" />
+    <app-skeleton variant="card" [count]="2" />
+  </div>
 } @else {
-  @for (job of jobs(); track job.id) {
-    <app-job-card [job]="job" [availability]="availability()" />
-  } @empty {
-    <app-empty-state
-      title="noJobsTitle"
-      message="noJobsMessage"
-    />
+  @if (jobs().length) {
+    <div class="app-jobs-grid">
+      @for (job of jobs(); track job.id) {
+        <app-job-card [job]="job" [availability]="availability()" />
+      }
+    </div>
+  } @else {
+    <app-empty-state title="noJobsTitle" message="noJobsMessage" />
   }
 }
-<p><a routerLink="/jobs">{{ 'viewAllJobs' | translate }}</a></p>

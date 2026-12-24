@@ -13,6 +13,7 @@ import { injectAvailability } from '../profile/availability';
   selector: 'app-home',
   imports: [TranslatePipe, RouterLink, JobCard, EmptyState, Skeleton],
   templateUrl: './home.component.html',
+  styleUrl: './home.component.css',
 })
 export class Home {
   private readonly jobService = inject(JobService);

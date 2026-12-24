@@ -13,21 +13,39 @@ import { ProfileService } from '../profile/profile.service';
   selector: 'app-my-cv',
   imports: [RouterLink, IonButton, Skeleton, CvView, TranslatePipe],
   template: `
-    <section aria-labelledby="my-cv-title">
-      <h2 id="my-cv-title">{{ 'myCv' | translate }}</h2>
+    <section class="app-card" aria-labelledby="my-cv-title">
+      <div class="head">
+        <h2 id="my-cv-title">{{ 'myCv' | translate }}</h2>
+        <ion-button routerLink="/profile" [queryParams]="{ sua: 1 }" fill="outline" size="small">
+          {{ 'editCv' | translate }}
+        </ion-button>
+      </div>
       @if (loading()) {
         <app-skeleton [count]="5" />
       } @else if (cv(); as cv) {
         <app-cv-view [cv]="cv" />
       } @else {
-        <p role="status">{{ 'cvLoadError' | translate }}</p>
+        <p role="status" class="error-text">{{ 'cvLoadError' | translate }}</p>
       }
-      <ion-button routerLink="/profile" [queryParams]="{ sua: 1 }" expand="block">{{ 'editCv' | translate }}</ion-button>
     </section>
   `,
   styles: `
-    section {
-      margin-bottom: 32px;
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 600;
+    }
+    .error-text {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--app-text-muted);
     }
   `,
 })

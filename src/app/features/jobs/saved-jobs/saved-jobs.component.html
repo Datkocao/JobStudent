@@ -1,14 +1,22 @@
 <h1>{{ 'savedJobsTitle' | translate }}</h1>
 
 @if (loading()) {
-  <app-skeleton variant="card" [count]="3" />
+  <div class="app-jobs-grid">
+    <app-skeleton variant="card" [count]="2" />
+    <app-skeleton variant="card" [count]="2" />
+  </div>
 } @else if (jobs() === null) {
-  <app-empty-state title="jobListError" message="pleaseRetry" />
-  <ion-button expand="block" (click)="load()">{{ 'retry' | translate }}</ion-button>
+  <app-empty-state title="jobListError" message="pleaseRetry">
+    <ion-button (click)="load()">{{ 'retry' | translate }}</ion-button>
+  </app-empty-state>
 } @else {
-  @for (job of jobs(); track job.id) {
-    <app-job-card [job]="job" />
-  } @empty {
+  @if (jobs()!.length) {
+    <div class="app-jobs-grid">
+      @for (job of jobs(); track job.id) {
+        <app-job-card [job]="job" />
+      }
+    </div>
+  } @else {
     <app-empty-state title="noSavedJobs" message="noSavedJobsMessage" />
   }
 }

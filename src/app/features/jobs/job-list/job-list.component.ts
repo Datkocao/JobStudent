@@ -18,6 +18,7 @@ import { JobService } from '../job.service';
   selector: 'app-job-list',
   imports: [TranslatePipe, IonButton, RouterLink, JobCard, JobSearch, EmptyState, Pagination, Skeleton],
   templateUrl: './job-list.component.html',
+  styleUrl: './job-list.component.css',
 })
 export class JobList {
   private readonly jobService = inject(JobService);

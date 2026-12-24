@@ -12,32 +12,34 @@ import { formatDate } from '../jobs/job-format';
   selector: 'app-notification-list',
   imports: [RouterLink, Skeleton, TranslatePipe],
   template: `
-    <section aria-labelledby="notice-title">
+    <section class="app-card" aria-labelledby="notice-title">
       <h2 id="notice-title">{{ 'notifications' | translate }}</h2>
       @if (items(); as list) {
         <ul>
           @for (item of list.slice(0, 20); track item.application.id) {
             <li>
-              @if (isEmployer()) {
-                <a [routerLink]="['/jobs', item.application.jobId, 'applicants']">
-                  {{
-                    'applicantNotice'
-                      | translate
-                        : { name: item.application.cv.fullName, job: item.application.jobTitle }
-                  }}
-                </a>
-              } @else {
-                <a routerLink="/applications">
-                  {{ item.application.jobTitle }}: {{ labels[item.application.status] | translate }}
-                </a>
-              }
-              @if (item.isNew) {
-                <strong>({{ 'newMark' | translate }})</strong>
-              }
+              <div class="notice-row">
+                @if (isEmployer()) {
+                  <a [routerLink]="['/jobs', item.application.jobId, 'applicants']">
+                    {{
+                      'applicantNotice'
+                        | translate
+                          : { name: item.application.cv.fullName, job: item.application.jobTitle }
+                    }}
+                  </a>
+                } @else {
+                  <a routerLink="/applications">
+                    {{ item.application.jobTitle }}: {{ labels[item.application.status] | translate }}
+                  </a>
+                }
+                @if (item.isNew) {
+                  <span class="app-badge app-badge--danger">{{ 'newMark' | translate }}</span>
+                }
+              </div>
               <small>{{ 'appliedOn' | translate: { date: formatDate(item.application.createdAt) } }}</small>
             </li>
           } @empty {
-            <li>{{ 'noNotifications' | translate }}</li>
+            <li class="empty">{{ 'noNotifications' | translate }}</li>
           }
         </ul>
       } @else {
@@ -46,19 +48,50 @@ import { formatDate } from '../jobs/job-format';
     </section>
   `,
   styles: `
-    section {
-      margin-bottom: 32px;
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.0625rem;
+      font-weight: 600;
     }
     ul {
       list-style: none;
+      margin: 0;
       padding: 0;
     }
     li {
-      padding: 8px 0;
-      border-bottom: 1px solid var(--ion-color-light-shade);
+      padding: 10px 0;
+      border-bottom: 1px solid var(--app-line);
+    }
+    li:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+    .notice-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    a {
+      color: var(--ion-text-color);
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: none;
+      line-height: 1.45;
+    }
+    a:hover {
+      color: var(--ion-color-primary);
+      text-decoration: underline;
     }
     small {
       display: block;
+      margin-top: 4px;
+      font-size: 0.75rem;
+      color: var(--app-text-muted);
+    }
+    .empty {
+      font-size: 0.875rem;
+      color: var(--app-text-muted);
     }
   `,
 })

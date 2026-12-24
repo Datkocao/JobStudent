@@ -1,14 +1,122 @@
-main {
-  max-width: 420px;
-  margin: 0 auto;
-  padding: 32px 16px;
+ion-content {
+  --background: var(--ion-background-color);
 }
-app-lang-toggle {
+
+.auth-main {
+  min-height: 100%;
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px 40px;
 }
-ion-segment,
+
+.auth-card {
+  width: 100%;
+  max-width: 540px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius-xl);
+  box-shadow: var(--app-shadow-floating);
+  padding: 28px 24px;
+}
+
+.auth-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.brand-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--ion-color-primary);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.brand-name {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--ion-color-primary);
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  margin: 0 0 18px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.role-label {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--app-text-secondary);
+}
+
+ion-segment {
+  margin-bottom: 18px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 12px;
+}
+
+@media (min-width: 540px) {
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .auth-card {
+    padding: 32px;
+  }
+}
+
+.company-box {
+  background: var(--app-primary-50);
+  border: 1px solid var(--app-primary-100);
+  border-radius: var(--app-radius-lg);
+  padding: 16px 14px 6px;
+  margin-bottom: 16px;
+}
+
 ion-checkbox,
 ion-input {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+}
+
+ion-checkbox {
+  font-size: 0.875rem;
+  color: var(--app-text-secondary);
+}
+
+.auth-switch {
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--app-text-muted);
+}
+
+.auth-switch a {
+  color: var(--ion-color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
 }

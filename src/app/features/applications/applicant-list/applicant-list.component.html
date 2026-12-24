@@ -1,60 +1,97 @@
-<a [routerLink]="['/jobs', jobId]">← {{ 'backToJob' | translate }}</a>
+<a [routerLink]="['/jobs', jobId]" class="app-back-link">← {{ 'backToJob' | translate }}</a>
 <h1>{{ 'applicantsTitle' | translate }}</h1>
 
 @if (loading()) {
-  <app-skeleton [count]="5" />
+  <app-skeleton variant="list" [count]="4" />
 } @else if (job() === null || items() === null) {
-  <app-empty-state title="applicantListError" message="pleaseRetry" />
-  <ion-button expand="block" (click)="load()">{{ 'retry' | translate }}</ion-button>
+  <app-empty-state title="applicantListError" message="pleaseRetry">
+    <ion-button (click)="load()">{{ 'retry' | translate }}</ion-button>
+  </app-empty-state>
 } @else {
-  <p role="status">
-    {{ 'applicantJobStatus' | translate: { title: job()!.title, left: slots(job()!), total: job()!.quantity } }}
-  </p>
-  @for (item of items(); track item.id) {
-    <article>
-      <h2>
-        {{ item.cv.fullName }} · {{ labels[item.status] | translate }}
-      </h2>
-      <p>
-        <a [href]="'tel:' + item.cv.phone">{{ item.cv.phone }}</a> ·
-        <a [href]="'mailto:' + item.cv.email">{{ item.cv.email }}</a>
-      </p>
-      <p>
-        {{ 'availabilityLabel' | translate }}
-        {{ item.cv.availability.length ? (item.cv.availability | label) : ('noValue' | translate) }}
-      </p>
-      @if (matches(item); as matched) {
-        <p>
-          <strong>{{ 'matchesAvailability' | translate: { shifts: matched } }}</strong>
+  <section class="app-card quota-card">
+    <p role="status" class="quota-text">
+      {{ 'applicantJobStatus' | translate: { title: job()!.title, left: slots(job()!), total: job()!.quantity } }}
+    </p>
+    <div class="progress-track" aria-hidden="true">
+      <div
+        class="progress-fill"
+        [style.width.%]="job()!.quantity ? ((job()!.quantity - slots(job()!)) / job()!.quantity) * 100 : 0"
+      ></div>
+    </div>
+  </section>
+
+  <div class="applicant-list">
+    @for (item of items(); track item.id) {
+      <article class="app-card applicant-card">
+        <div class="card-head">
+          <div class="applicant-head">
+            <span class="avatar" aria-hidden="true">{{ item.cv.fullName.charAt(0).toUpperCase() }}</span>
+            <div class="applicant-meta">
+              <h2>{{ item.cv.fullName }}</h2>
+              <p class="contact-line">
+                <a [href]="'tel:' + item.cv.phone">{{ item.cv.phone }}</a> ·
+                <a [href]="'mailto:' + item.cv.email">{{ item.cv.email }}</a>
+              </p>
+            </div>
+          </div>
+          <div class="badge-group">
+            @if (matches(item); as matched) {
+              <span class="app-badge app-badge--success">
+                ● {{ 'matchesAvailability' | translate: { shifts: matched } }}
+              </span>
+            }
+            <span
+              class="app-badge"
+              [class.app-badge--warning]="item.status === 'pending'"
+              [class.app-badge--success]="item.status === 'accepted'"
+              [class.app-badge--danger]="item.status === 'rejected'"
+            >
+              {{ labels[item.status] | translate }}
+            </span>
+          </div>
+        </div>
+
+        <p class="availability-line">
+          <strong>{{ 'availabilityLabel' | translate }}</strong>
+          {{ item.cv.availability.length ? (item.cv.availability | label) : ('noValue' | translate) }}
         </p>
-      }
-      <ion-button
-        fill="clear"
-        [attr.aria-expanded]="openId() === item.id"
-        (click)="openId.set(openId() === item.id ? '' : item.id)"
-      >
-        {{ (openId() === item.id ? 'hideCv' : 'viewCv') | translate }}
-      </ion-button>
-      @if (openId() === item.id) {
-        <app-cv-view [cv]="item.cv" />
-      }
-      @if (item.status === 'pending') {
-        <ion-button [disabled]="busy() || slots(job()!) === 0" (click)="accept(item)">
-          {{ 'accept' | translate }}
-        </ion-button>
-        <ion-button color="danger" fill="outline" [disabled]="busy()" (click)="reject(item)">
-          {{ 'reject' | translate }}
-        </ion-button>
-      } @else if (item.status === 'accepted') {
-        @if (item.message) {
-          <p>{{ 'messageSentLabel' | translate }} {{ item.message }}</p>
+
+        @if (item.status === 'accepted' && item.message) {
+          <p class="app-status-banner app-status-banner--success sent-msg">
+            <strong>{{ 'messageSentLabel' | translate }}</strong> {{ item.message }}
+          </p>
         }
-        <ion-button fill="outline" [disabled]="busy()" (click)="cancel(item)">
-          {{ 'cancelAccept' | translate }}
-        </ion-button>
-      }
-    </article>
-  } @empty {
-    <app-empty-state title="noApplicants" message="noApplicantsMessage" />
-  }
+
+        <div class="card-actions">
+          <ion-button
+            fill="outline"
+            [attr.aria-expanded]="openId() === item.id"
+            (click)="openId.set(openId() === item.id ? '' : item.id)"
+          >
+            {{ (openId() === item.id ? 'hideCv' : 'viewCv') | translate }}
+          </ion-button>
+          @if (item.status === 'pending') {
+            <ion-button [disabled]="busy() || slots(job()!) === 0" (click)="accept(item)">
+              {{ 'accept' | translate }}
+            </ion-button>
+            <ion-button color="danger" fill="outline" [disabled]="busy()" (click)="reject(item)">
+              {{ 'reject' | translate }}
+            </ion-button>
+          } @else if (item.status === 'accepted') {
+            <ion-button fill="outline" color="danger" [disabled]="busy()" (click)="cancel(item)">
+              {{ 'cancelAccept' | translate }}
+            </ion-button>
+          }
+        </div>
+
+        @if (openId() === item.id) {
+          <div class="cv-drawer">
+            <app-cv-view [cv]="item.cv" />
+          </div>
+        }
+      </article>
+    } @empty {
+      <app-empty-state title="noApplicants" message="noApplicantsMessage" />
+    }
+  </div>
 }

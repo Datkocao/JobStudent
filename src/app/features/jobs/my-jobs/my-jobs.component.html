@@ -1,19 +1,36 @@
-<h1>{{ 'myJobsTitle' | translate }}</h1>
+<div class="page-head">
+  <h1>{{ 'myJobsTitle' | translate }}</h1>
+  <ion-button routerLink="/jobs/post">+ {{ 'postNewJob' | translate }}</ion-button>
+</div>
 
 @if (loading()) {
-  <app-skeleton variant="card" [count]="3" />
+  <div class="app-jobs-grid">
+    <app-skeleton variant="card" [count]="2" />
+    <app-skeleton variant="card" [count]="2" />
+  </div>
 } @else if (jobs() === null) {
-  <app-empty-state title="jobListError" message="pleaseRetry" />
-  <ion-button expand="block" (click)="load()">{{ 'retry' | translate }}</ion-button>
+  <app-empty-state title="jobListError" message="pleaseRetry">
+    <ion-button (click)="load()">{{ 'retry' | translate }}</ion-button>
+  </app-empty-state>
 } @else {
-  @for (job of jobs(); track job.id) {
-    <app-job-card [job]="job" />
-    @if (badges.countForJob(job.id); as count) {
-      <ion-button fill="clear" color="danger" [routerLink]="['/jobs', job.id, 'applicants']">
-        {{ 'newApplicationCount' | translate: { count } }}
-      </ion-button>
-    }
-  } @empty {
-    <app-empty-state title="noPostedJobs" message="noPostedJobsMessage" />
+  @if (jobs()!.length) {
+    <div class="app-jobs-grid">
+      @for (job of jobs(); track job.id) {
+        <div class="my-job-item">
+          <app-job-card [job]="job" />
+          @if (badges.countForJob(job.id); as count) {
+            <a class="new-badge-link" [routerLink]="['/jobs', job.id, 'applicants']">
+              <span class="app-badge app-badge--danger">
+                {{ 'newApplicationCount' | translate: { count } }} →
+              </span>
+            </a>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <app-empty-state title="noPostedJobs" message="noPostedJobsMessage">
+      <ion-button routerLink="/jobs/post">+ {{ 'postNewJob' | translate }}</ion-button>
+    </app-empty-state>
   }
 }

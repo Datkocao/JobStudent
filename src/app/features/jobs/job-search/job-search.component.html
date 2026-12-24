@@ -1,19 +1,23 @@
-<ion-searchbar
-  [attr.aria-label]="'searchPlaceholder' | translate"
-  [placeholder]="'searchPlaceholder' | translate"
-  [debounce]="300"
-  [value]="filter().keyword"
-  (ionInput)="patch({ keyword: $event.detail.value ?? '' })"
-/>
-<ion-button fill="outline" [attr.aria-expanded]="open()" (click)="open.set(!open())">
-  {{ 'filter' | translate }}{{ activeCount() ? ' (' + activeCount() + ')' : '' }}
-</ion-button>
-@if (activeCount() || filter().keyword) {
-  <ion-button fill="clear" (click)="clear()">{{ 'clearFilter' | translate }}</ion-button>
-}
+<div class="search-bar-row">
+  <ion-searchbar
+    [attr.aria-label]="'searchPlaceholder' | translate"
+    [placeholder]="'searchPlaceholder' | translate"
+    [debounce]="300"
+    [value]="filter().keyword"
+    (ionInput)="patch({ keyword: $event.detail.value ?? '' })"
+  />
+  <div class="search-actions">
+    <ion-button fill="outline" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+      {{ 'filter' | translate }}{{ activeCount() ? ' (' + activeCount() + ')' : '' }}
+    </ion-button>
+    @if (activeCount() || filter().keyword) {
+      <ion-button fill="clear" (click)="clear()">{{ 'clearFilter' | translate }}</ion-button>
+    }
+  </div>
+</div>
 
 @if (open()) {
-  <div class="fields">
+  <div class="fields app-card">
     <ion-select
       [label]="'jobType' | translate"
       labelPlacement="stacked"
@@ -98,6 +102,8 @@
       [value]="filter().salaryTo?.toLocaleString('vi-VN') ?? ''"
       (ionChange)="setSalary('salaryTo', $event)"
     />
-    <p>{{ (filter().employment === 'full' ? 'monthlyRangeHelp' : filter().employment ? 'hourlyRangeHelp' : 'pickEmploymentFirst') | translate }}</p>
+    <p class="filter-help">
+      {{ (filter().employment === 'full' ? 'monthlyRangeHelp' : filter().employment ? 'hourlyRangeHelp' : 'pickEmploymentFirst') | translate }}
+    </p>
   </div>
 }

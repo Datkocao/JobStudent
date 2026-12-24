@@ -1,6 +1,9 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
-    <ion-title class="brand">{{ 'appName' | translate }}</ion-title>
+    <div class="brand-wrap">
+      <span class="brand-mark" aria-hidden="true">JS</span>
+      <ion-title class="brand">{{ 'appName' | translate }}</ion-title>
+    </div>
   </ion-toolbar>
 </ion-header>
 <ion-content>
@@ -32,17 +35,17 @@
       }
     </ion-list>
   </nav>
-
 </ion-content>
 <div class="account">
   @if (user(); as user) {
+    <div class="user-card">
+      <span class="avatar" aria-hidden="true">{{ user.fullName.charAt(0).toUpperCase() }}</span>
+      <div class="user-meta">
+        <h2>{{ user.fullName }}</h2>
+        <p>{{ (user.role === 'employer' ? 'employer' : 'student') | translate }}</p>
+      </div>
+    </div>
     <ion-list lines="none">
-      <ion-item>
-        <ion-label>
-          <h2>{{ user.fullName }}</h2>
-          <p>{{ (user.role === 'employer' ? 'employer' : 'student') | translate }}</p>
-        </ion-label>
-      </ion-item>
       <ion-menu-toggle [autoHide]="false">
         <ion-item button detail="false" routerLink="/account" routerLinkActive="selected">
           <ion-icon slot="start" aria-hidden="true" [icon]="accountIcon" />
@@ -50,7 +53,7 @@
         </ion-item>
       </ion-menu-toggle>
       <ion-menu-toggle [autoHide]="false">
-        <ion-item button detail="false" (click)="logout()">
+        <ion-item button detail="false" class="logout-item" (click)="logout()">
           <ion-icon slot="start" aria-hidden="true" [icon]="logoutIcon" />
           <ion-label>{{ 'logout' | translate }}</ion-label>
         </ion-item>

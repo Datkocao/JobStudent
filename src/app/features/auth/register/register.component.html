@@ -1,109 +1,127 @@
 <ion-content>
-  <main>
-    <app-lang-toggle />
-    <h1>{{ 'register' | translate }}</h1>
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <p id="role-label">{{ 'youAre' | translate }}</p>
-      <ion-segment formControlName="role" aria-labelledby="role-label">
-        <ion-segment-button value="student">
-          <ion-label>{{ 'student' | translate }}</ion-label>
-        </ion-segment-button>
-        <ion-segment-button value="employer">
-          <ion-label>{{ 'employer' | translate }}</ion-label>
-        </ion-segment-button>
-      </ion-segment>
+  <main class="auth-main">
+    <div class="auth-card">
+      <div class="auth-head">
+        <div class="brand-inline">
+          <span class="brand-mark" aria-hidden="true">JS</span>
+          <span class="brand-name">{{ 'appName' | translate }}</span>
+        </div>
+        <app-lang-toggle />
+      </div>
+      <h1>{{ 'register' | translate }}</h1>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <p id="role-label" class="role-label">{{ 'youAre' | translate }}</p>
+        <ion-segment formControlName="role" aria-labelledby="role-label">
+          <ion-segment-button value="student">
+            <ion-label>{{ 'student' | translate }}</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="employer">
+            <ion-label>{{ 'employer' | translate }}</ion-label>
+          </ion-segment-button>
+        </ion-segment>
 
-      <ion-input
-        formControlName="fullName"
-        autocomplete="name"
-        [label]="'fullName' | translate"
-        labelPlacement="stacked"
-        fill="outline"
-        [errorText]="'fullNameRequired' | translate"
-      />
-      <ion-input
-        formControlName="phone"
-        type="tel"
-        autocomplete="tel"
-        [label]="'phone' | translate"
-        labelPlacement="stacked"
-        fill="outline"
-        [errorText]="'invalidPhone' | translate"
-      />
-      <ion-input
-        formControlName="email"
-        type="email"
-        autocomplete="email"
-        [label]="'email' | translate"
-        labelPlacement="stacked"
-        fill="outline"
-        [errorText]="'invalidEmailInput' | translate"
-      />
-      @if (isEmployer()) {
-        <ion-input
-          formControlName="companyName"
-          [label]="'companyName' | translate"
-          labelPlacement="stacked"
-          fill="outline"
-          [errorText]="'companyNameRequired' | translate"
-        />
-        <ion-input
-          formControlName="companyAddress"
-          [label]="'companyAddress' | translate"
-          labelPlacement="stacked"
-          fill="outline"
-          [errorText]="'companyAddressRequired' | translate"
-        />
-        <ion-checkbox formControlName="sameContact" labelPlacement="end">
-          {{ 'useSameContact' | translate }}
-        </ion-checkbox>
-        @if (!sameContact()) {
+        <div class="form-grid">
           <ion-input
-            formControlName="contactPhone"
+            formControlName="fullName"
+            autocomplete="name"
+            [label]="'fullName' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+            [errorText]="'fullNameRequired' | translate"
+          />
+          <ion-input
+            formControlName="phone"
             type="tel"
-            [label]="'companyContactPhone' | translate"
+            autocomplete="tel"
+            [label]="'phone' | translate"
             labelPlacement="stacked"
             fill="outline"
-            [errorText]="'invalidCompanyPhone' | translate"
+            [errorText]="'invalidPhone' | translate"
           />
+        </div>
+        <ion-input
+          formControlName="email"
+          type="email"
+          autocomplete="email"
+          [label]="'email' | translate"
+          labelPlacement="stacked"
+          fill="outline"
+          [errorText]="'invalidEmailInput' | translate"
+        />
+        @if (isEmployer()) {
+          <div class="company-box">
+            <ion-input
+              formControlName="companyName"
+              [label]="'companyName' | translate"
+              labelPlacement="stacked"
+              fill="outline"
+              [errorText]="'companyNameRequired' | translate"
+            />
+            <ion-input
+              formControlName="companyAddress"
+              [label]="'companyAddress' | translate"
+              labelPlacement="stacked"
+              fill="outline"
+              [errorText]="'companyAddressRequired' | translate"
+            />
+            <ion-checkbox formControlName="sameContact" labelPlacement="end">
+              {{ 'useSameContact' | translate }}
+            </ion-checkbox>
+            @if (!sameContact()) {
+              <div class="form-grid">
+                <ion-input
+                  formControlName="contactPhone"
+                  type="tel"
+                  [label]="'companyContactPhone' | translate"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  [errorText]="'invalidCompanyPhone' | translate"
+                />
+                <ion-input
+                  formControlName="contactEmail"
+                  type="email"
+                  [label]="'companyContactEmail' | translate"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  [errorText]="'invalidEmailInput' | translate"
+                />
+              </div>
+            }
+          </div>
+        }
+        <div class="form-grid">
           <ion-input
-            formControlName="contactEmail"
-            type="email"
-            [label]="'companyContactEmail' | translate"
+            formControlName="password"
+            type="password"
+            autocomplete="new-password"
+            [label]="'password' | translate"
             labelPlacement="stacked"
             fill="outline"
-            [errorText]="'invalidEmailInput' | translate"
+            [errorText]="'passwordTooShort' | translate"
+          >
+            <ion-input-password-toggle slot="end" />
+          </ion-input>
+          <ion-input
+            formControlName="confirmPassword"
+            type="password"
+            autocomplete="new-password"
+            [label]="'confirmPassword' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+            [errorText]="'passwordMismatch' | translate"
           />
-        }
-      }
-      <ion-input
-        formControlName="password"
-        type="password"
-        autocomplete="new-password"
-        [label]="'password' | translate"
-        labelPlacement="stacked"
-        fill="outline"
-        [errorText]="'passwordTooShort' | translate"
-      >
-        <ion-input-password-toggle slot="end" />
-      </ion-input>
-      <ion-input
-        formControlName="confirmPassword"
-        type="password"
-        autocomplete="new-password"
-        [label]="'confirmPassword' | translate"
-        labelPlacement="stacked"
-        fill="outline"
-        [errorText]="'passwordMismatch' | translate"
-      />
-      <ion-button type="submit" expand="block" [disabled]="loading()">
-        @if (loading()) {
-          <ion-spinner name="crescent" [attr.aria-label]="'signingUp' | translate" />
-        } @else {
-          {{ 'createAccount' | translate }}
-        }
-      </ion-button>
-    </form>
-    <p>{{ 'haveAccount' | translate }}<a routerLink="/login">{{ 'login' | translate }}</a></p>
+        </div>
+        <ion-button type="submit" expand="block" [disabled]="loading()">
+          @if (loading()) {
+            <ion-spinner name="crescent" [attr.aria-label]="'signingUp' | translate" />
+          } @else {
+            {{ 'createAccount' | translate }}
+          }
+        </ion-button>
+      </form>
+      <p class="auth-switch">
+        {{ 'haveAccount' | translate }}<a routerLink="/login">{{ 'login' | translate }}</a>
+      </p>
+    </div>
   </main>
 </ion-content>

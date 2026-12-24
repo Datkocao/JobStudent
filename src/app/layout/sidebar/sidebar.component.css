@@ -2,31 +2,150 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  background: var(--app-surface);
   border-inline-end: 1px solid var(--app-line);
 }
+
+ion-toolbar {
+  --min-height: 60px;
+  --background: var(--app-surface);
+  --border-width: 0;
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 18px;
+}
+
+.brand-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--ion-color-primary);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
 .brand {
+  padding: 0;
+  font-size: 1.125rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--ion-color-primary);
 }
+
+ion-content {
+  --background: var(--app-surface);
+}
+
 ion-list {
   background: transparent;
-  padding: 8px;
+  padding: 8px 12px;
 }
+
 ion-item {
   --background: transparent;
   --border-radius: var(--app-radius);
+  --min-height: 44px;
+  --color: var(--app-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
   margin-bottom: 4px;
 }
+
+ion-item ion-icon {
+  color: var(--app-text-muted);
+  font-size: 20px;
+  margin-inline-end: 12px;
+}
+
+ion-item:hover {
+  --background: var(--ion-background-color);
+}
+
 ion-item.selected {
   --color: var(--ion-color-primary);
-  --background: rgba(var(--ion-color-primary-rgb), 0.1);
+  --background: var(--app-primary-50);
   font-weight: 600;
 }
+
 ion-item.selected ion-icon {
   color: var(--ion-color-primary);
 }
+
+ion-badge {
+  --padding-start: 7px;
+  --padding-end: 7px;
+  --padding-top: 3px;
+  --padding-bottom: 3px;
+  border-radius: var(--app-radius-pill);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
 .account {
   border-top: 1px solid var(--app-line);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--app-surface);
+}
+
+.account ion-list {
+  padding: 6px 0 0;
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--app-radius);
+  background: var(--ion-background-color);
+}
+
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-primary-100);
+  color: var(--ion-color-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.user-meta {
+  min-width: 0;
+}
+
+.user-meta h2 {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ion-text-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-meta p {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  color: var(--app-text-muted);
+}
+
+.logout-item {
+  --color: var(--app-danger);
+}
+
+.logout-item ion-icon {
+  color: var(--app-danger);
 }

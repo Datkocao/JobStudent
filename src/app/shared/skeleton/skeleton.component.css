@@ -1,35 +1,52 @@
 :host {
   display: block;
 }
+
 .card {
-  margin-bottom: 16px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius-lg);
+  padding: 18px;
+  margin-bottom: 14px;
 }
+
 .cover {
-  height: 120px;
+  height: 44px;
+  width: 44px;
   margin: 0 0 12px;
-  border-radius: 8px;
+  border-radius: var(--app-radius);
 }
+
 .list {
   display: flex;
   gap: 12px;
   align-items: center;
-  margin-bottom: 16px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius-lg);
+  padding: 16px;
+  margin-bottom: 12px;
 }
+
 .avatar {
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   margin: 0;
   border-radius: 50%;
 }
+
 .lines {
   flex: 1;
 }
+
 .line {
   height: 14px;
   margin: 0 0 8px;
-  width: 60%;
+  width: 58%;
+  border-radius: 6px;
 }
+
 .line.wide {
-  width: 90%;
+  width: 88%;
 }

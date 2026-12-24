@@ -17,6 +17,7 @@ Mẫu copy-paste:
 ## [Unreleased]
 
 ### Added
+- Chế độ sáng/tối: nút chuyển ở header, đăng nhập, đăng ký; nhớ lựa chọn, mặc định theo hệ thống — @datkocao
 - Mô tả tính năng mới (#PR) — @tenthanhvien
 ```
 

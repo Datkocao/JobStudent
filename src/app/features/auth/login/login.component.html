@@ -18,7 +18,10 @@
             <span class="brand-mark brand-mark--primary" aria-hidden="true">JS</span>
             <span class="mobile-brand-name">{{ 'appName' | translate }}</span>
           </div>
-          <app-lang-toggle />
+          <div class="toggles">
+            <app-theme-toggle />
+            <app-lang-toggle />
+          </div>
         </div>
         <h1>{{ 'login' | translate }}</h1>
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>

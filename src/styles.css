@@ -6,6 +6,7 @@
 @import '@ionic/angular/css/padding.css';
 @import '@ionic/angular/css/flex-utils.css';
 @import '@ionic/angular/css/display.css';
+@import '@ionic/angular/css/palettes/dark.class.css';
 
 /* Hệ thống thiết kế JobStudent (đồng bộ Figma: JobStudent — UI Design) */
 :root {
@@ -60,6 +61,50 @@
   --app-shadow-card: 0 2px 8px rgba(28, 36, 33, 0.05), 0 1px 2px rgba(28, 36, 33, 0.03);
   --app-shadow-card-hover: 0 8px 20px rgba(15, 107, 92, 0.1), 0 2px 6px rgba(28, 36, 33, 0.04);
   --app-shadow-floating: 0 12px 28px -4px rgba(15, 107, 92, 0.14);
+}
+
+/* Chế độ tối: chỉ đổi giá trị biến màu */
+html.ion-palette-dark {
+  color-scheme: dark;
+
+  --ion-color-primary: #4cc2ab;
+  --ion-color-primary-rgb: 76, 194, 171;
+  --ion-color-primary-contrast: #06211c;
+  --ion-color-primary-contrast-rgb: 6, 33, 28;
+  --ion-color-primary-shade: #43ab96;
+  --ion-color-primary-tint: #5ec8b3;
+  --app-primary-50: #163a33;
+  --app-primary-100: #1f4d44;
+
+  --ion-background-color: #111715;
+  --ion-background-color-rgb: 17, 23, 21;
+  --ion-toolbar-background: #19211e;
+  --ion-card-background: #19211e;
+  --ion-item-background: #19211e;
+  --ion-text-color: #e6ece9;
+  --ion-text-color-rgb: 230, 236, 233;
+
+  --app-surface: #19211e;
+  --app-surface-muted: #232d29;
+  --app-line: #2e3a35;
+  --app-line-strong: #42514b;
+  --app-text-secondary: #c5d0cb;
+  --app-text-muted: #98a6a0;
+
+  --app-success: #6ee7a0;
+  --app-success-bg: #12361f;
+  --app-warning: #fbbf5c;
+  --app-warning-bg: #3d2c0c;
+  --app-danger: #fca5a5;
+  --app-danger-bg: #431b1b;
+  --app-info: #93bbfd;
+  --app-info-bg: #172b4d;
+  --app-cv-side: #252a27;
+  --app-cv-accent: #c2b3a5;
+
+  --app-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --app-shadow-card-hover: 0 8px 20px rgba(0, 0, 0, 0.45);
+  --app-shadow-floating: 0 12px 28px -4px rgba(0, 0, 0, 0.55);
 }
 
 html,

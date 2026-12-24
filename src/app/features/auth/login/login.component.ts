@@ -1,3 +1,4 @@
+import { ThemeToggle } from '../../../shared/theme-toggle/theme-toggle.component';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -16,8 +17,9 @@ import { LangToggle } from '../../../shared/lang-toggle/lang-toggle.component';
 @Component({
   selector: 'app-login',
   imports: [
+    ThemeToggle,
     LangToggle,
-    TranslatePipe, 
+    TranslatePipe,
     ReactiveFormsModule,
     RouterLink,
     IonContent,

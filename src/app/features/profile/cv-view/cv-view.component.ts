@@ -150,7 +150,7 @@ import { CvSnapshot } from '../../../models/application.model';
     }
     .sheet {
       display: grid;
-      background: #fff;
+      background: var(--app-surface);
       color: var(--ion-text-color);
       border: 1px solid var(--app-line-strong);
       border-radius: var(--app-radius-lg);
@@ -175,7 +175,7 @@ import { CvSnapshot } from '../../../models/application.model';
       object-fit: cover;
       margin: 0 auto 18px;
       border-radius: 50%;
-      border: 4px solid #fff;
+      border: 4px solid var(--app-surface);
       box-shadow: var(--app-shadow-card);
     }
     h3 {

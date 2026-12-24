@@ -6,7 +6,10 @@
           <span class="brand-mark" aria-hidden="true">JS</span>
           <span class="brand-name">{{ 'appName' | translate }}</span>
         </div>
-        <app-lang-toggle />
+        <div class="toggles">
+          <app-theme-toggle />
+          <app-lang-toggle />
+        </div>
       </div>
       <h1>{{ 'register' | translate }}</h1>
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>

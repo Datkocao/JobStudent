@@ -13,7 +13,7 @@
   height: 52px;
   border-radius: var(--app-radius-pill);
   background: var(--ion-color-primary);
-  color: #ffffff;
+  color: var(--ion-color-primary-contrast);
   font-size: 1.25rem;
   font-weight: 700;
 }

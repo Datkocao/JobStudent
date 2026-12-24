@@ -45,7 +45,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
     }
     span.active {
       background: var(--ion-color-primary);
-      color: #ffffff;
+      color: var(--ion-color-primary-contrast);
     }
   `,
 })

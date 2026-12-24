@@ -30,7 +30,7 @@ ion-content {
   height: 40px;
   border-radius: 10px;
   background: #ffffff;
-  color: var(--ion-color-primary);
+  color: #0f6b5c;
   font-size: 0.9375rem;
   font-weight: 700;
 }
@@ -40,7 +40,7 @@ ion-content {
   height: 34px;
   border-radius: 9px;
   background: var(--ion-color-primary);
-  color: #ffffff;
+  color: var(--ion-color-primary-contrast);
   font-size: 0.8125rem;
 }
 
@@ -165,4 +165,9 @@ ion-input {
   .auth-card {
     padding: 36px 32px;
   }
+}
+
+.toggles {
+  display: flex;
+  align-items: center;
 }

@@ -41,7 +41,7 @@ ion-content {
   height: 34px;
   border-radius: 9px;
   background: var(--ion-color-primary);
-  color: #ffffff;
+  color: var(--ion-color-primary-contrast);
   font-size: 0.8125rem;
   font-weight: 700;
 }
@@ -119,4 +119,9 @@ ion-checkbox {
 
 .auth-switch a:hover {
   text-decoration: underline;
+}
+
+.toggles {
+  display: flex;
+  align-items: center;
 }

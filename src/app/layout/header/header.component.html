@@ -5,7 +5,10 @@
     </ion-buttons>
     <ion-title>{{ title() | translate }}</ion-title>
     <ion-buttons slot="end">
-      <app-lang-toggle />
+      <div class="toggles">
+        <app-theme-toggle />
+        <app-lang-toggle />
+      </div>
       <ion-button routerLink="/account" [attr.aria-label]="'account' | translate">
         <ion-icon slot="icon-only" [icon]="accountIcon" />
       </ion-button>

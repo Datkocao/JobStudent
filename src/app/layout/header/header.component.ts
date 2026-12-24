@@ -1,3 +1,4 @@
+import { ThemeToggle } from '../../shared/theme-toggle/theme-toggle.component';
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink } from '@angular/router';
@@ -18,6 +19,7 @@ import { LangToggle } from '../../shared/lang-toggle/lang-toggle.component';
 @Component({
   selector: 'app-header',
   imports: [
+    ThemeToggle,
     LangToggle,
     IonButton,
     IonButtons,

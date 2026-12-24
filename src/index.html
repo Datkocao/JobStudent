@@ -13,6 +13,17 @@
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      // Đặt chế độ sáng/tối trước khi Angular chạy để trang không bị nháy.
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch (e) {}
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('ion-palette-dark', dark);
+      })();
+    </script>
   </head>
   <body>
     <app-root></app-root>

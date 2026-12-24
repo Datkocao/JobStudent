@@ -1,3 +1,4 @@
+import { ThemeToggle } from '../../../shared/theme-toggle/theme-toggle.component';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -32,7 +33,10 @@ function matchPassword(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-register',
-  imports: [LangToggle, TranslatePipe, 
+  imports: [
+    ThemeToggle,
+    LangToggle,
+    TranslatePipe,
     ReactiveFormsModule,
     RouterLink,
     IonContent,

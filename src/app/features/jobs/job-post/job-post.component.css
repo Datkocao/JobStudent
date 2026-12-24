@@ -1,5 +1,36 @@
+.post-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 820px;
+}
+
+.form-section h2 {
+  margin: 0 0 16px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 14px;
+}
+
+@media (min-width: 640px) {
+  .field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 ion-input,
 ion-select,
 ion-textarea {
   margin-bottom: 16px;
+}
+
+.currency-tag {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--app-text-muted);
 }

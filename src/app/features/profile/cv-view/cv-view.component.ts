@@ -151,16 +151,19 @@ import { CvSnapshot } from '../../../models/application.model';
     .sheet {
       display: grid;
       background: #fff;
-      color: #222;
-      border: 1px solid #d8d3ce;
+      color: var(--ion-text-color);
+      border: 1px solid var(--app-line-strong);
+      border-radius: var(--app-radius-lg);
+      box-shadow: var(--app-shadow-card);
+      overflow: hidden;
       overflow-wrap: anywhere;
     }
     .side {
-      background: #e7e2dd;
-      padding: 16px;
+      background: var(--app-cv-side);
+      padding: 24px 20px;
     }
     .main {
-      padding: 16px;
+      padding: 24px;
     }
     @container (min-width: 480px) {
       .sheet {
@@ -169,50 +172,73 @@ import { CvSnapshot } from '../../../models/application.model';
     }
     img {
       display: block;
-      margin: 0 auto 16px;
+      object-fit: cover;
+      margin: 0 auto 18px;
       border-radius: 50%;
       border: 4px solid #fff;
+      box-shadow: var(--app-shadow-card);
     }
     h3 {
-      margin-top: 0;
-      color: #2c3e50;
+      margin: 0 0 6px;
+      color: var(--ion-text-color);
       font-size: 1.5rem;
       font-weight: 700;
       text-transform: uppercase;
+      letter-spacing: -0.02em;
     }
     h4 {
-      color: #2c3e50;
-      font-size: 1rem;
+      margin: 18px 0 10px;
+      color: var(--ion-text-color);
+      font-size: 0.875rem;
       font-weight: 700;
       text-transform: uppercase;
-      border-bottom: 2px solid #5b5048;
-      padding-bottom: 4px;
+      letter-spacing: 0.04em;
+      border-bottom: 2px solid var(--app-cv-accent);
+      padding-bottom: 5px;
+    }
+    .side h4:first-child {
+      margin-top: 0;
     }
     .contact {
       display: flex;
       gap: 8px;
       align-items: flex-start;
+      margin: 0 0 8px;
+      font-size: 0.875rem;
     }
     ion-icon {
       flex: none;
-      margin-top: 2px;
+      margin-top: 3px;
+      color: var(--app-cv-accent);
     }
     .headline {
+      margin: 0 0 10px;
       font-weight: 600;
+      color: var(--ion-color-primary);
     }
     .pre {
       white-space: pre-line;
+      line-height: 1.6;
     }
     ul {
+      margin: 0;
       padding-left: 18px;
+      font-size: 0.875rem;
+      line-height: 1.6;
     }
     a {
-      color: #0b4fb3;
+      color: var(--app-info);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
     }
     iframe {
       width: 100%;
       height: 70vh;
-      border: 0;
+      border: 1px solid var(--app-line);
+      border-radius: var(--app-radius);
+      margin-top: 12px;
     }
   `,
 })

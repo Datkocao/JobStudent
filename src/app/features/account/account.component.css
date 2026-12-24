@@ -1,6 +1,68 @@
-form {
-  margin-bottom: 32px;
+.account-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
 }
+
+.account-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--app-radius-pill);
+  background: var(--ion-color-primary);
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.account-head h1 {
+  margin: 0 0 4px;
+}
+
+.account-meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--app-text-muted);
+}
+
+.account-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .account-layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  }
+}
+
+.account-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+form h2 {
+  margin: 0 0 14px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.section-help {
+  margin: -6px 0 14px;
+  font-size: 0.8125rem;
+  color: var(--app-text-muted);
+}
+
 ion-input {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }

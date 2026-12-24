@@ -1,14 +1,130 @@
-dl {
+.detail-layout {
   display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 8px 16px;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
 }
-dt {
-  font-weight: 600;
+
+@media (min-width: 960px) {
+  .detail-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+  }
+
+  .detail-side {
+    position: sticky;
+    top: 20px;
+  }
 }
-dd {
+
+.detail-main,
+.detail-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.hero-card h1 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hero-sub {
+  margin: 0 0 18px;
+  font-size: 0.9375rem;
+  color: var(--app-text-muted);
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
   margin: 0;
 }
-p {
+
+.meta-box {
+  padding: 12px 14px;
+  border-radius: var(--app-radius);
+  background: var(--ion-background-color);
+  border: 1px solid var(--app-line);
+}
+
+dt {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--app-text-muted);
+}
+
+dd {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ion-text-color);
+}
+
+.salary-value {
+  color: var(--ion-color-primary);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.pre-text {
+  margin: 0;
   white-space: pre-line;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--app-text-secondary);
+}
+
+.action-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.checking-text {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--app-text-muted);
+}
+
+.contact-card p {
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+  color: var(--app-text-secondary);
+}
+
+.contact-card p:last-child {
+  margin-bottom: 0;
+}
+
+.company-name {
+  font-weight: 600;
+  color: var(--ion-text-color) !important;
+}
+
+.contact-card a {
+  color: var(--ion-color-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.contact-card a:hover {
+  text-decoration: underline;
 }

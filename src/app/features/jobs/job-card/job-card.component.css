@@ -1,11 +1,114 @@
-a {
+:host {
   display: block;
+}
+
+.job-link {
+  display: block;
+  height: 100%;
   text-decoration: none;
 }
-ion-card {
-  margin: 0 0 12px;
+
+.job-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  margin: 0;
+  padding: 18px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-card);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
-.match {
+
+.job-link:hover .job-card {
+  transform: translateY(-2px);
+  border-color: var(--app-primary-100);
+  box-shadow: var(--app-shadow-card-hover);
+}
+
+.job-card.is-inactive {
+  opacity: 0.78;
+}
+
+.job-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.job-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.job-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--app-radius);
+  background: var(--app-primary-50);
   color: var(--ion-color-primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.job-titles {
+  min-width: 0;
+}
+
+.job-title {
+  margin: 0 0 2px;
+  font-size: 1rem;
   font-weight: 600;
+  line-height: 1.35;
+  color: var(--ion-text-color);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.job-sub {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--app-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.job-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.job-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--app-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.job-salary {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ion-color-primary);
+}
+
+.job-slots {
+  font-size: 0.75rem;
+  color: var(--app-text-muted);
+  white-space: nowrap;
 }

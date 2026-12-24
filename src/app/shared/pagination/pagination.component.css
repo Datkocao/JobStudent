@@ -3,4 +3,24 @@ nav {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  margin-top: 24px;
+}
+
+nav span {
+  padding: 8px 16px;
+  border-radius: var(--app-radius-sm);
+  background: var(--app-surface);
+  border: 1px solid var(--app-line);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--app-text-secondary);
+}
+
+ion-button {
+  --border-radius: var(--app-radius-sm);
+  --background: var(--app-surface);
+  --color: var(--app-text-secondary);
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius-sm);
+  min-height: 36px;
 }

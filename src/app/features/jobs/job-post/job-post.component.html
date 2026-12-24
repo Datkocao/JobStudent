@@ -1,4 +1,4 @@
-<a [routerLink]="id ? ['/jobs', id] : ['/jobs']">← {{ 'back' | translate }}</a>
+<a [routerLink]="id ? ['/jobs', id] : ['/jobs']" class="app-back-link">← {{ 'back' | translate }}</a>
 <h1>{{ (id ? 'editJobTitle' : 'postJobTitle') | translate }}</h1>
 
 @if (loading()) {
@@ -6,180 +6,203 @@
 } @else if (notFound()) {
   <app-empty-state title="cannotEditJob" message="cannotEditJobMessage" />
 } @else {
-  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-    <ion-input
-      formControlName="title"
-      [label]="'title' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [errorText]="'titleRequired' | translate"
-    />
-    <ion-select
-      formControlName="type"
-      [label]="'jobType' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [cancelText]="'cancel' | translate"
-      [okText]="'select' | translate"
-      [errorText]="'jobTypeRequired' | translate"
-    >
-      @for (type of types; track type) {
-        <ion-select-option [value]="type">{{ type | label }}</ion-select-option>
-      }
-    </ion-select>
-    @if (isOther()) {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="post-form">
+    <section class="app-card form-section">
       <ion-input
-        formControlName="customType"
-        [label]="'customJobType' | translate"
+        formControlName="title"
+        [label]="'title' | translate"
         labelPlacement="stacked"
         fill="outline"
-        [errorText]="'customJobTypeRequired' | translate"
+        [errorText]="'titleRequired' | translate"
       />
-    }
-    <ion-select
-      formControlName="province"
-      [label]="'province' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [cancelText]="'cancel' | translate"
-      [okText]="'select' | translate"
-      [errorText]="'provinceRequired' | translate"
-    >
-      @for (province of provinces; track province) {
-        <ion-select-option [value]="province">{{ province }}</ion-select-option>
+      <div class="field-grid">
+        <ion-select
+          formControlName="type"
+          [label]="'jobType' | translate"
+          labelPlacement="stacked"
+          fill="outline"
+          [cancelText]="'cancel' | translate"
+          [okText]="'select' | translate"
+          [errorText]="'jobTypeRequired' | translate"
+        >
+          @for (type of types; track type) {
+            <ion-select-option [value]="type">{{ type | label }}</ion-select-option>
+          }
+        </ion-select>
+        <ion-select
+          formControlName="employment"
+          [label]="'employment' | translate"
+          labelPlacement="stacked"
+          fill="outline"
+          [cancelText]="'cancel' | translate"
+          [okText]="'select' | translate"
+        >
+          <ion-select-option value="part">{{ 'partTime' | translate }}</ion-select-option>
+          <ion-select-option value="full">{{ 'fullTime' | translate }}</ion-select-option>
+        </ion-select>
+      </div>
+      @if (isOther()) {
+        <ion-input
+          formControlName="customType"
+          [label]="'customJobType' | translate"
+          labelPlacement="stacked"
+          fill="outline"
+          [errorText]="'customJobTypeRequired' | translate"
+        />
       }
-    </ion-select>
-    <ion-select
-      formControlName="ward"
-      interface="modal"
-      [label]="'ward' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [cancelText]="'cancel' | translate"
-      [okText]="'select' | translate"
-      [errorText]="'wardRequired' | translate"
-    >
-      @for (ward of wards(); track ward) {
-        <ion-select-option [value]="ward">{{ ward }}</ion-select-option>
+      <div class="field-grid">
+        <ion-select
+          formControlName="province"
+          [label]="'province' | translate"
+          labelPlacement="stacked"
+          fill="outline"
+          [cancelText]="'cancel' | translate"
+          [okText]="'select' | translate"
+          [errorText]="'provinceRequired' | translate"
+        >
+          @for (province of provinces; track province) {
+            <ion-select-option [value]="province">{{ province }}</ion-select-option>
+          }
+        </ion-select>
+        <ion-select
+          formControlName="ward"
+          interface="modal"
+          [label]="'ward' | translate"
+          labelPlacement="stacked"
+          fill="outline"
+          [cancelText]="'cancel' | translate"
+          [okText]="'select' | translate"
+          [errorText]="'wardRequired' | translate"
+        >
+          @for (ward of wards(); track ward) {
+            <ion-select-option [value]="ward">{{ ward }}</ion-select-option>
+          }
+        </ion-select>
+      </div>
+      <ion-input
+        formControlName="area"
+        [label]="'areaDetail' | translate"
+        labelPlacement="stacked"
+        fill="outline"
+        [errorText]="'areaRequired' | translate"
+      />
+      <div class="field-grid">
+        <ion-input
+          formControlName="salary"
+          type="text"
+          inputmode="numeric"
+          [label]="(employment() === 'full' ? 'monthlySalary' : 'hourlySalary') | translate"
+          labelPlacement="stacked"
+          fill="outline"
+          [helperText]="(employment() === 'full' ? 'monthlySalaryHelp' : 'hourlySalaryHelp') | translate"
+          [errorText]="'invalidSalary' | translate"
+          (ionBlur)="formatSalaryInput()"
+        >
+          <span slot="end" class="currency-tag">{{ 'currency' | translate }}</span>
+        </ion-input>
+        <ion-select
+          formControlName="shifts"
+          [multiple]="true"
+          [label]="'shift' | translate"
+          labelPlacement="stacked"
+          fill="outline"
+          [cancelText]="'cancel' | translate"
+          [okText]="'select' | translate"
+          [errorText]="'shiftRequired' | translate"
+        >
+          @for (shift of shiftOptions; track shift) {
+            <ion-select-option [value]="shift">{{ shift | label }}</ion-select-option>
+          }
+        </ion-select>
+      </div>
+      @if (floor(); as min) {
+        <p
+          [attr.role]="belowFloor() ? 'alert' : null"
+          class="app-status-banner"
+          [class.app-status-banner--danger]="belowFloor()"
+          [class.app-status-banner--info]="!belowFloor()"
+        >
+          {{ (belowFloor() ? 'belowMinWage' : 'minWageHint') | translate: { amount: min.toLocaleString('vi-VN') } }}
+        </p>
       }
-    </ion-select>
-    <ion-input
-      formControlName="area"
-      [label]="'areaDetail' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [errorText]="'areaRequired' | translate"
-    />
-    <ion-select
-      formControlName="employment"
-      [label]="'employment' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [cancelText]="'cancel' | translate"
-      [okText]="'select' | translate"
-    >
-      <ion-select-option value="part">{{ 'partTime' | translate }}</ion-select-option>
-      <ion-select-option value="full">{{ 'fullTime' | translate }}</ion-select-option>
-    </ion-select>
-    <ion-input
-      formControlName="salary"
-      type="text"
-      inputmode="numeric"
-      [label]="(employment() === 'full' ? 'monthlySalary' : 'hourlySalary') | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [helperText]="(employment() === 'full' ? 'monthlySalaryHelp' : 'hourlySalaryHelp') | translate"
-      [errorText]="'invalidSalary' | translate"
-      (ionBlur)="formatSalaryInput()"
-    >
-      <span slot="end">{{ 'currency' | translate }}</span>
-    </ion-input>
-    @if (floor(); as min) {
-      <p [attr.role]="belowFloor() ? 'alert' : null">
-        {{ (belowFloor() ? 'belowMinWage' : 'minWageHint') | translate: { amount: min.toLocaleString('vi-VN') } }}
-      </p>
-    }
-    <ion-select
-      formControlName="shifts"
-      [multiple]="true"
-      [label]="'shift' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [cancelText]="'cancel' | translate"
-      [okText]="'select' | translate"
-      [errorText]="'shiftRequired' | translate"
-    >
-      @for (shift of shiftOptions; track shift) {
-        <ion-select-option [value]="shift">{{ shift | label }}</ion-select-option>
-      }
-    </ion-select>
-    <ion-input
-      formControlName="quantity"
-      type="number"
-      inputmode="numeric"
-      [label]="'hiringQuantity' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [errorText]="'invalidQuantity' | translate"
-    />
-    <ion-input
-      formControlName="deadline"
-      type="date"
-      [min]="today"
-      [label]="'deadline' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [errorText]="'invalidDeadline' | translate"
-    />
-    <ion-textarea
-      formControlName="description"
-      [autoGrow]="true"
-      [rows]="4"
-      [label]="'jobDescription' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [errorText]="'descriptionRequired' | translate"
-    />
-    <ion-textarea
-      formControlName="requirements"
-      [autoGrow]="true"
-      [rows]="3"
-      [label]="'requirements' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [errorText]="'requirementsRequired' | translate"
-    />
-    <h2>{{ 'companyContactSection' | translate }}</h2>
-    <ion-input
-      formControlName="companyName"
-      [label]="'companyName' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [errorText]="'companyNameRequired' | translate"
-    />
-    <ion-input
-      formControlName="companyAddress"
-      [label]="'companyAddress' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [errorText]="'companyAddressRequired' | translate"
-    />
-    <ion-input
-      formControlName="contactPhone"
-      type="tel"
-      [label]="'companyPhone' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [errorText]="'invalidCompanyPhone' | translate"
-    />
-    <ion-input
-      formControlName="contactEmail"
-      type="email"
-      [label]="'companyEmail' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [errorText]="'invalidEmailInput' | translate"
-    />
+      <div class="field-grid">
+        <ion-input
+          formControlName="quantity"
+          type="number"
+          inputmode="numeric"
+          [label]="'hiringQuantity' | translate"
+          labelPlacement="stacked"
+          fill="outline"
+          [errorText]="'invalidQuantity' | translate"
+        />
+        <ion-input
+          formControlName="deadline"
+          type="date"
+          [min]="today"
+          [label]="'deadline' | translate"
+          labelPlacement="stacked"
+          fill="outline"
+          [errorText]="'invalidDeadline' | translate"
+        />
+      </div>
+      <ion-textarea
+        formControlName="description"
+        [autoGrow]="true"
+        [rows]="4"
+        [label]="'jobDescription' | translate"
+        labelPlacement="stacked"
+        fill="outline"
+        [errorText]="'descriptionRequired' | translate"
+      />
+      <ion-textarea
+        formControlName="requirements"
+        [autoGrow]="true"
+        [rows]="3"
+        [label]="'requirements' | translate"
+        labelPlacement="stacked"
+        fill="outline"
+        [errorText]="'requirementsRequired' | translate"
+      />
+    </section>
+
+    <section class="app-card form-section">
+      <h2>{{ 'companyContactSection' | translate }}</h2>
+      <div class="field-grid">
+        <ion-input
+          formControlName="companyName"
+          [label]="'companyName' | translate"
+          labelPlacement="stacked"
+          fill="outline"
+          [errorText]="'companyNameRequired' | translate"
+        />
+        <ion-input
+          formControlName="companyAddress"
+          [label]="'companyAddress' | translate"
+          labelPlacement="stacked"
+          fill="outline"
+          [errorText]="'companyAddressRequired' | translate"
+        />
+      </div>
+      <div class="field-grid">
+        <ion-input
+          formControlName="contactPhone"
+          type="tel"
+          [label]="'companyPhone' | translate"
+          labelPlacement="stacked"
+          fill="outline"
+          [errorText]="'invalidCompanyPhone' | translate"
+        />
+        <ion-input
+          formControlName="contactEmail"
+          type="email"
+          [label]="'companyEmail' | translate"
+          labelPlacement="stacked"
+          fill="outline"
+          [errorText]="'invalidEmailInput' | translate"
+        />
+      </div>
+    </section>
+
     <ion-button type="submit" expand="block" [disabled]="saving()">
       @if (saving()) {
         <ion-spinner name="crescent" [attr.aria-label]="'saving' | translate" />

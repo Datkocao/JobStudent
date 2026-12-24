@@ -1,23 +1,31 @@
-<h1>{{ 'jobs' | translate }}</h1>
-@if (isEmployer()) {
-  <ion-button routerLink="/jobs/post" expand="block">{{ 'postNewJob' | translate }}</ion-button>
-}
+<div class="list-head">
+  <h1>{{ 'jobs' | translate }}</h1>
+  @if (isEmployer()) {
+    <ion-button routerLink="/jobs/post">+ {{ 'postNewJob' | translate }}</ion-button>
+  }
+</div>
+
 <app-job-search [filter]="filter()" (filterChange)="applyFilter($event)" />
 
 @if (loading()) {
-  <app-skeleton variant="card" [count]="3" />
+  <div class="app-jobs-grid">
+    <app-skeleton variant="card" [count]="2" />
+    <app-skeleton variant="card" [count]="2" />
+  </div>
 } @else if (jobs() === null) {
-  <app-empty-state title="jobListError" message="pleaseRetry" />
-  <ion-button expand="block" (click)="load()">{{ 'retry' | translate }}</ion-button>
+  <app-empty-state title="jobListError" message="pleaseRetry">
+    <ion-button (click)="load()">{{ 'retry' | translate }}</ion-button>
+  </app-empty-state>
 } @else {
-  <p role="status">{{ 'jobCount' | translate: { count: result().total } }}</p>
-  @for (job of result().items; track job.id) {
-    <app-job-card [job]="job" [availability]="availability()" />
-  } @empty {
-    <app-empty-state
-      title="noMatchingJobs"
-      message="noMatchingJobsMessage"
-    />
+  <p role="status" class="result-count">{{ 'jobCount' | translate: { count: result().total } }}</p>
+  @if (result().items.length) {
+    <div class="app-jobs-grid">
+      @for (job of result().items; track job.id) {
+        <app-job-card [job]="job" [availability]="availability()" />
+      }
+    </div>
+  } @else {
+    <app-empty-state title="noMatchingJobs" message="noMatchingJobsMessage" />
   }
   @if (result().total > pageSize) {
     <app-pagination [(page)]="page" [total]="result().total" [pageSize]="pageSize" />

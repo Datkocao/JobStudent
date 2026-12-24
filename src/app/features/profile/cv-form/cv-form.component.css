@@ -1,34 +1,146 @@
+.cv-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.availability-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--app-text-secondary);
+}
+
+.cv-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 860px;
+}
+
+.form-section h2 {
+  margin: 0 0 14px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.form-section h2:not(:first-child) {
+  margin-top: 24px;
+}
+
+.section-help,
+.email-note {
+  margin: -6px 0 14px;
+  font-size: 0.8125rem;
+  color: var(--app-text-muted);
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 14px;
+}
+
+@media (min-width: 640px) {
+  .field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 ion-input,
 ion-textarea {
   margin-bottom: 16px;
 }
+
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
 img {
   display: block;
+  object-fit: cover;
   border-radius: 50%;
+  border: 3px solid var(--app-primary-50);
 }
-.file {
-  display: block;
-  margin-bottom: 16px;
-}
-.file input {
-  display: block;
-  margin-top: 8px;
-}
-fieldset.entry {
-  display: block;
-  border: 1px solid var(--ion-color-medium);
-  border-radius: 8px;
-  padding: 12px;
-  margin-bottom: 12px;
-}
-fieldset {
+
+.photo-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 24px;
-  border: 0;
-  margin: 0 0 8px;
-  padding: 8px 0;
+  align-items: center;
+  gap: 8px;
 }
-legend {
+
+.file-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 16px;
+  border-radius: var(--app-radius);
+  border: 1.5px solid var(--ion-color-primary);
+  background: var(--app-surface);
+  color: var(--ion-color-primary);
+  font-size: 0.875rem;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.file-btn input {
+  display: none;
+}
+
+fieldset.entry {
+  display: block;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  background: var(--ion-background-color);
+  padding: 14px 16px 8px;
+  margin: 0 0 12px;
+}
+
+fieldset.entry legend {
+  padding-inline: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ion-color-primary);
+}
+
+.availability-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+fieldset.day-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  background: var(--ion-background-color);
+  margin: 0;
+  padding: 10px 14px;
+}
+
+fieldset.day-row legend {
+  float: left;
+  min-width: 90px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ion-text-color);
+}
+
+.form-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 540px) {
+  .form-actions {
+    grid-template-columns: 1fr 1fr;
+  }
 }

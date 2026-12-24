@@ -1,7 +1,113 @@
-article {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--ion-color-light-shade);
+.quota-card {
+  margin-bottom: 18px;
 }
-h2 {
-  font-size: 1.125rem;
+
+.quota-text {
+  margin: 0 0 10px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ion-text-color);
+}
+
+.progress-track {
+  height: 8px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-surface-muted);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: var(--app-radius-pill);
+  background: var(--ion-color-primary);
+  transition: width 0.25s ease;
+}
+
+.applicant-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.applicant-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.applicant-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-primary-50);
+  color: var(--ion-color-primary);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.applicant-meta h2 {
+  margin: 0 0 2px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.contact-line {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--app-text-muted);
+}
+
+.contact-line a {
+  color: var(--ion-color-primary);
+  text-decoration: none;
+}
+
+.contact-line a:hover {
+  text-decoration: underline;
+}
+
+.badge-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.availability-line {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--app-text-secondary);
+}
+
+.sent-msg {
+  margin: 0;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cv-drawer {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--app-line);
 }

@@ -1,7 +1,67 @@
-article {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--ion-color-light-shade);
+.app-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
-h2 {
-  font-size: 1.125rem;
+
+.application-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-titles {
+  min-width: 0;
+}
+
+.card-titles h2 {
+  margin: 0 0 3px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.card-titles a {
+  color: var(--ion-text-color);
+  text-decoration: none;
+}
+
+.card-titles a:hover {
+  color: var(--ion-color-primary);
+  text-decoration: underline;
+}
+
+.company-sub {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--app-text-muted);
+}
+
+.note-box {
+  margin: 0;
+}
+
+.note-box p {
+  margin: 0 0 4px;
+}
+
+.note-box p:last-child {
+  margin-bottom: 0;
+}
+
+.note-box a {
+  color: var(--app-success);
+  font-weight: 600;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }

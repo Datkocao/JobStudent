@@ -31,6 +31,7 @@ Mẫu copy-paste:
 - Tìm kiếm, lọc việc làm và nhập CV; đánh số đỏ đơn mới trên menu; đóng tin tuyển dụng.
 
 ### Changed
+- Làm mới toàn bộ giao diện theo thiết kế Figma `JobStudent — UI Design` (font Be Vietnam Pro, hệ thống token màu/bo góc/bóng đổ, card & badge trạng thái, layout responsive cho Desktop & Mobile).
 - Lọc lương theo khoảng từ – đến (tính theo giờ hoặc tháng theo hình thức) — @datkocao
 - CV bắt buộc thêm ngày sinh, địa chỉ, kỹ năng và ít nhất một trường học — @datkocao
 - Chuyển toàn bộ chữ trên giao diện sang `@ngx-translate/core` (vi/en), dữ liệu Firestore vẫn lưu tiếng Việt và chỉ dịch nhãn hiển thị.

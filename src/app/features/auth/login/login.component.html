@@ -1,39 +1,64 @@
 <ion-content>
-  <main>
-    <app-lang-toggle />
-    <h1>{{ 'login' | translate }}</h1>
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <ion-input
-        formControlName="email"
-        type="email"
-        autocomplete="email"
-        [label]="'email' | translate"
-        labelPlacement="stacked"
-        fill="outline"
-        [errorText]="'invalidEmailInput' | translate"
-      />
-      <ion-input
-        formControlName="password"
-        type="password"
-        autocomplete="current-password"
-        [label]="'password' | translate"
-        labelPlacement="stacked"
-        fill="outline"
-        [errorText]="'passwordRequired' | translate"
-      >
-        <ion-input-password-toggle slot="end" />
-      </ion-input>
-      <ion-button type="submit" expand="block" [disabled]="loading()">
-        @if (loading()) {
-          <ion-spinner name="crescent" [attr.aria-label]="'signingIn' | translate" />
-        } @else {
-          {{ 'login' | translate }}
-        }
-      </ion-button>
-    </form>
-    <ion-button fill="clear" [disabled]="loading()" (click)="forgotPassword()">
-      {{ 'forgotPassword' | translate }}
-    </ion-button>
-    <p>{{ 'noAccount' | translate }}<a routerLink="/register">{{ 'register' | translate }}</a></p>
-  </main>
+  <div class="auth-shell">
+    <aside class="auth-brand" aria-hidden="true">
+      <div class="brand-row">
+        <span class="brand-mark">JS</span>
+        <span class="brand-name">{{ 'appName' | translate }}</span>
+      </div>
+      <div class="brand-hero">
+        <p class="brand-title">{{ 'latestJobs' | translate }}</p>
+        <p class="brand-desc">{{ 'noJobsMessage' | translate }}</p>
+      </div>
+      <p class="brand-foot">{{ 'appName' | translate }} · VI / EN</p>
+    </aside>
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="auth-head">
+          <div class="mobile-brand">
+            <span class="brand-mark brand-mark--primary" aria-hidden="true">JS</span>
+            <span class="mobile-brand-name">{{ 'appName' | translate }}</span>
+          </div>
+          <app-lang-toggle />
+        </div>
+        <h1>{{ 'login' | translate }}</h1>
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <ion-input
+            formControlName="email"
+            type="email"
+            autocomplete="email"
+            [label]="'email' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+            [errorText]="'invalidEmailInput' | translate"
+          />
+          <ion-input
+            formControlName="password"
+            type="password"
+            autocomplete="current-password"
+            [label]="'password' | translate"
+            labelPlacement="stacked"
+            fill="outline"
+            [errorText]="'passwordRequired' | translate"
+          >
+            <ion-input-password-toggle slot="end" />
+          </ion-input>
+          <div class="forgot-row">
+            <ion-button fill="clear" size="small" [disabled]="loading()" (click)="forgotPassword()">
+              {{ 'forgotPassword' | translate }}
+            </ion-button>
+          </div>
+          <ion-button type="submit" expand="block" [disabled]="loading()">
+            @if (loading()) {
+              <ion-spinner name="crescent" [attr.aria-label]="'signingIn' | translate" />
+            } @else {
+              {{ 'login' | translate }}
+            }
+          </ion-button>
+        </form>
+        <p class="auth-switch">
+          {{ 'noAccount' | translate }}<a routerLink="/register">{{ 'register' | translate }}</a>
+        </p>
+      </div>
+    </main>
+  </div>
 </ion-content>

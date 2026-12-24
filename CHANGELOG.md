@@ -23,11 +23,16 @@ Mẫu copy-paste:
 ## [Unreleased]
 
 ### Added
+- Quên mật khẩu ở trang đăng nhập: gửi email đặt lại mật khẩu — @datkocao
+- Hình thức bán thời gian / toàn thời gian khi đăng tin và trong bộ lọc — @datkocao
+- Chọn xã, phường khi đăng tin; lương phải từ mức tối thiểu vùng (Nghị định 399/2026) — @datkocao
 - Nút chuyển VI/EN ở trang đăng nhập và đăng ký; dùng chung component `LangToggle` cho header.
 - Ghi chú hướng dẫn i18n vi/en cho cả nhóm (`docs/i18n.md`).
 - Tìm kiếm, lọc việc làm và nhập CV; đánh số đỏ đơn mới trên menu; đóng tin tuyển dụng.
 
 ### Changed
+- Lọc lương theo khoảng từ – đến (tính theo giờ hoặc tháng theo hình thức) — @datkocao
+- CV bắt buộc thêm ngày sinh, địa chỉ, kỹ năng và ít nhất một trường học — @datkocao
 - Chuyển toàn bộ chữ trên giao diện sang `@ngx-translate/core` (vi/en), dữ liệu Firestore vẫn lưu tiếng Việt và chỉ dịch nhãn hiển thị.
 - Tách template và style của từng component ra `.html` / `.css`; mỗi component nằm trong thư mục riêng, riêng `applications/` chia `applicant-list/`, `my-applications/`.
 

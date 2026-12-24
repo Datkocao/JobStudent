@@ -10,6 +10,7 @@ import {
   IonSpinner,
 } from '@ionic/angular';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ToastService } from '../../../shared/toast/toast.service';
 import { LangToggle } from '../../../shared/lang-toggle/lang-toggle.component';
 
 @Component({
@@ -32,6 +33,7 @@ import { LangToggle } from '../../../shared/lang-toggle/lang-toggle.component';
 export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
   private readonly fb = inject(NonNullableFormBuilder);
 
   protected readonly loading = signal(false);
@@ -39,6 +41,21 @@ export class Login {
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
+
+  /** Dùng email đang nhập để gửi thư đặt lại mật khẩu. */
+  protected async forgotPassword(): Promise<void> {
+    const email = this.form.controls.email;
+    if (email.invalid) {
+      email.markAsTouched();
+      void this.toast.error('enterEmailForReset');
+      return;
+    }
+    this.loading.set(true);
+    if (await this.auth.resetPassword(email.value)) {
+      void this.toast.success('resetEmailSent');
+    }
+    this.loading.set(false);
+  }
 
   protected async submit(): Promise<void> {
     if (this.form.invalid) {

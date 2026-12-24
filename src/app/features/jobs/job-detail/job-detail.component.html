@@ -32,9 +32,9 @@
   }
   <dl>
     <dt>{{ 'salary' | translate }}</dt>
-    <dd>{{ 'salaryPerHour' | translate: { amount: job.salary.toLocaleString('vi-VN') } }}</dd>
+    <dd>{{ (job.employment === 'full' ? 'salaryPerMonth' : 'salaryPerHour') | translate: { amount: job.salary.toLocaleString('vi-VN') } }}</dd>
     <dt>{{ 'area' | translate }}</dt>
-    <dd>{{ formatArea(job.area, job.province) }}</dd>
+    <dd>{{ formatArea(job.area, job.province, job.ward) }}</dd>
     <dt>{{ 'jobType' | translate }}</dt>
     <dd>{{ job.type | label }}</dd>
     <dt>{{ 'shift' | translate }}</dt>

@@ -8,6 +8,7 @@ import {
   updatePassword,
   signInWithEmailAndPassword,
   signOut,
+  sendPasswordResetEmail,
 } from '@angular/fire/auth';
 import { doc, Firestore, getDoc, serverTimestamp, setDoc } from '@angular/fire/firestore';
 import { LoginData, RegisterData } from '../../models/auth.model';
@@ -120,6 +121,17 @@ export class AuthService {
     }
     try {
       await updatePassword(user, next);
+      return true;
+    } catch (error) {
+      this.report(error);
+      return false;
+    }
+  }
+
+  /** Gửi email đặt lại mật khẩu. */
+  async resetPassword(email: string): Promise<boolean> {
+    try {
+      await sendPasswordResetEmail(this.auth, email);
       return true;
     } catch (error) {
       this.report(error);

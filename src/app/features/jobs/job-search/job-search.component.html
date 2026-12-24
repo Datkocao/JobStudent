@@ -64,14 +64,40 @@
       [value]="filter().area"
       (ionInput)="patch({ area: $event.detail.value ?? '' })"
     />
+    <ion-select
+      [label]="'employment' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [cancelText]="'cancel' | translate"
+      [okText]="'select' | translate"
+      [value]="filter().employment"
+      (ionChange)="
+        $event.detail.value !== filter().employment &&
+          patch({ employment: $event.detail.value, salaryFrom: null, salaryTo: null })
+      "
+    >
+      <ion-select-option value="">{{ 'all' | translate }}</ion-select-option>
+      <ion-select-option value="part">{{ 'partTime' | translate }}</ion-select-option>
+      <ion-select-option value="full">{{ 'fullTime' | translate }}</ion-select-option>
+    </ion-select>
     <ion-input
-      [label]="'minSalary' | translate"
+      [label]="'salaryFrom' | translate"
       labelPlacement="stacked"
       fill="outline"
       inputmode="numeric"
-      [helperText]="'minSalaryHelp' | translate"
-      [value]="filter().minSalary?.toLocaleString('vi-VN') ?? ''"
-      (ionChange)="patch({ minSalary: toSalary($event.detail.value) })"
+      [disabled]="!filter().employment"
+      [value]="filter().salaryFrom?.toLocaleString('vi-VN') ?? ''"
+      (ionChange)="setSalary('salaryFrom', $event)"
     />
+    <ion-input
+      [label]="'salaryTo' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      inputmode="numeric"
+      [disabled]="!filter().employment"
+      [value]="filter().salaryTo?.toLocaleString('vi-VN') ?? ''"
+      (ionChange)="setSalary('salaryTo', $event)"
+    />
+    <p>{{ (filter().employment === 'full' ? 'monthlyRangeHelp' : filter().employment ? 'hourlyRangeHelp' : 'pickEmploymentFirst') | translate }}</p>
   </div>
 }

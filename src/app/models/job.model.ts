@@ -41,6 +41,9 @@ export const PROVINCES = [
   'Vĩnh Long',
 ] as const;
 
+/** 'part': bán thời gian, lương theo giờ. 'full': toàn thời gian, lương theo tháng. */
+export type Employment = 'part' | 'full';
+
 /** Phần nhà tuyển dụng nhập khi đăng hoặc sửa tin. */
 export type JobInput = Omit<Job, 'id' | 'employerId' | 'createdAt' | 'acceptedCount' | 'closed'>;
 
@@ -52,8 +55,11 @@ export interface JobFilter {
   province: string;
   area: string;
   shifts: string[];
-  /** Lương tối thiểu mỗi giờ, null là không lọc. */
-  minSalary: number | null;
+  /** Rỗng là mọi hình thức. */
+  employment: Employment | '';
+  /** Khoảng lương theo đơn vị của hình thức đã chọn, null là bỏ trống. */
+  salaryFrom: number | null;
+  salaryTo: number | null;
 }
 
 export const EMPTY_JOB_FILTER: JobFilter = {
@@ -62,7 +68,9 @@ export const EMPTY_JOB_FILTER: JobFilter = {
   province: '',
   area: '',
   shifts: [],
-  minSalary: null,
+  employment: '',
+  salaryFrom: null,
+  salaryTo: null,
 };
 
 export interface Job extends CompanyInfo {
@@ -71,11 +79,14 @@ export interface Job extends CompanyInfo {
   title: string;
   description: string;
   requirements: string;
-  /** Lương theo giờ, đơn vị đồng. */
+  employment: Employment;
+  /** Đơn vị đồng: theo giờ nếu bán thời gian, theo tháng nếu toàn thời gian. */
   salary: number;
   /** Tỉnh, thành phố. Rỗng với tin đăng trước khi có mục này. */
   province: string;
-  /** Phường, xã, đường hoặc khu vực cụ thể. */
+  /** Xã, phường, đặc khu. Rỗng với tin cũ. */
+  ward: string;
+  /** Số nhà, đường hoặc khu vực cụ thể. */
   area: string;
   type: string;
   shifts: string[];

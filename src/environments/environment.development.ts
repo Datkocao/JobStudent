@@ -1,5 +1,7 @@
 export const environment = {
   production: false,
+  /** URL của Worker tra mã số thuế (worker/tax-lookup.js). Rỗng thì ẩn nút tra. */
+  taxLookupUrl: 'https://jobstudent-tax-lookup.jobstudent.workers.dev',
   firebase: {
     apiKey: 'AIzaSyBIzvH5Y5troH-EBD__YtKM4QeWjXLiP9g',
     authDomain: 'jobstudent-9574b.firebaseapp.com',

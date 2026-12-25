@@ -389,5 +389,7 @@
   "recoveredText": "Email đăng nhập là",
   "invalidTitle": "Link không dùng được",
   "invalidText": "Link đã hết hạn hoặc đã được dùng. Hãy gửi lại link mới.",
-  "continueToApp": "Vào ứng dụng"
+  "continueToApp": "Vào ứng dụng",
+  "lookupAuto": "Tra tự động",
+  "lookupFailed": "Không tra được mã số thuế này"
 }

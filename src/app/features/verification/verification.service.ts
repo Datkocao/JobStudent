@@ -1,6 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { Auth, EmailAuthProvider, reauthenticateWithCredential, sendEmailVerification, verifyBeforeUpdateEmail } from '@angular/fire/auth';
 import { collection, deleteDoc, doc, Firestore, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from '@angular/fire/firestore';
+import { environment } from '../../../environments/environment';
 import { firebaseErrorMessage } from '../../core/firebase-error';
 import { DocKind, EmployerType, isSchoolEmail, VerificationRequest } from '../../models/verification.model';
 import { ToastService } from '../../shared/toast/toast.service';
@@ -101,6 +102,20 @@ export class VerificationService {
   async pending(): Promise<VerificationRequest[]> {
     const snapshot = await getDocs(query(collection(this.firestore, 'verificationRequests'), where('status', '==', 'pending')));
     return snapshot.docs.map((item) => ({ ...item.data(), uid: item.id }) as VerificationRequest);
+  }
+
+  /** null: không tra được (sai mã, hết lượt hoặc Worker lỗi). */
+  async lookupTax(taxCode: string): Promise<{ name: string; address: string; status: string } | null> {
+    try {
+      const token = await this.auth.currentUser!.getIdToken();
+      const response = await fetch(`${environment.taxLookupUrl}?taxCode=${encodeURIComponent(taxCode)}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return response.ok ? await response.json() : null;
+    } catch (error) {
+      console.error(error);
+      return null;
+    }
   }
 
   /** Duyệt hoặc từ chối; ảnh giấy tờ được xóa ngay sau đó. */

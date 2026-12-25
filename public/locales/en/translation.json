@@ -389,5 +389,7 @@
   "recoveredText": "Your sign-in email is",
   "invalidTitle": "This link does not work",
   "invalidText": "The link has expired or was already used. Request a new one.",
-  "continueToApp": "Continue to the app"
+  "continueToApp": "Continue to the app",
+  "lookupAuto": "Auto look up",
+  "lookupFailed": "Could not look up this tax code"
 }

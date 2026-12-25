@@ -110,9 +110,9 @@
             </ion-button>
           } @else if (isOpen()) {
             @for (kind of attachable(job); track kind) {
-              <label>
+              <label class="attach-row">
                 <input type="checkbox" [checked]="chosen().includes(kind)" (change)="toggleAttachment(kind)" />
-                {{ 'attach' | translate }} {{ kind | translate }}
+                <span>{{ 'attach' | translate }} {{ kind | translate }}</span>
               </label>
             }
             @if (owned().includes('citizenId')) {

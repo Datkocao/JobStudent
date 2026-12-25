@@ -30,7 +30,11 @@ a {
   font-weight: 500;
   color: var(--app-text-muted);
   text-decoration: none;
-  transition: color 0.15s ease;
+  transition: color 0.18s var(--app-ease), transform 0.16s var(--app-ease);
+}
+
+a:active {
+  transform: scale(0.94);
 }
 
 a.active {
@@ -38,8 +42,13 @@ a.active {
   font-weight: 600;
 }
 
+a.active ion-icon {
+  transform: translateY(-2px) scale(1.08);
+}
+
 ion-icon {
   font-size: 22px;
+  transition: transform 0.24s var(--app-ease-spring);
 }
 
 ion-badge {

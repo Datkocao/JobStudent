@@ -18,6 +18,7 @@ ion-content {
   border-radius: var(--app-radius-xl);
   box-shadow: var(--app-shadow-floating);
   padding: 28px 24px;
+  animation: appPageEnter 0.42s var(--app-ease) both;
 }
 
 .auth-head {
@@ -92,6 +93,17 @@ ion-segment {
   border-radius: var(--app-radius-lg);
   padding: 16px 14px 6px;
   margin-bottom: 16px;
+  animation: appSlideDown 0.24s var(--app-ease) both;
+}
+
+.select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--app-text-secondary);
 }
 
 ion-checkbox,

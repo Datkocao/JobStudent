@@ -5,8 +5,8 @@
   <div class="ion-page" id="main-content">
     <app-header />
     <ion-content #content>
-      <main>
-        <router-outlet (activate)="content.scrollToTop()" />
+      <main #pageHost>
+        <router-outlet (activate)="onRouteActivate(content, pageHost)" />
       </main>
     </ion-content>
     <app-footer />

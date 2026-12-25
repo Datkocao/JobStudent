@@ -19,13 +19,24 @@
   border: 1px solid var(--app-line);
   border-radius: var(--app-radius-lg);
   box-shadow: var(--app-shadow-card);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition:
+    transform 0.22s var(--app-ease),
+    box-shadow 0.22s var(--app-ease),
+    border-color 0.22s var(--app-ease);
 }
 
 .job-link:hover .job-card {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   border-color: var(--app-primary-100);
   box-shadow: var(--app-shadow-card-hover);
+}
+
+.job-link:active .job-card {
+  transform: translateY(-1px) scale(0.99);
+}
+
+.job-link:hover .job-logo {
+  transform: scale(1.06) rotate(-2deg);
 }
 
 .job-card.is-inactive {
@@ -58,6 +69,7 @@
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+  transition: transform 0.24s var(--app-ease-spring);
 }
 
 .job-titles {

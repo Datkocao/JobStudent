@@ -13,12 +13,14 @@ import {
 import { AuthService } from '../../../core/auth/auth.service';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { LangToggle } from '../../../shared/lang-toggle/lang-toggle.component';
+import { BrandLogo } from '../../../shared/brand-logo/brand-logo.component';
 
 @Component({
   selector: 'app-login',
   imports: [
     ThemeToggle,
     LangToggle,
+    BrandLogo,
     TranslatePipe,
     ReactiveFormsModule,
     RouterLink,

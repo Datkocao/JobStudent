@@ -10,6 +10,10 @@ main {
   padding: 20px 16px 48px;
 }
 
+main.page-enter {
+  animation: appPageEnter 0.3s var(--app-ease) both;
+}
+
 @media (min-width: 768px) {
   main {
     padding: 28px 32px 56px;

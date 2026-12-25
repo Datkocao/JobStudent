@@ -25,6 +25,7 @@ import {
 import { AuthService } from '../../../core/auth/auth.service';
 import { UserRole } from '../../../models/user.model';
 import { LangToggle } from '../../../shared/lang-toggle/lang-toggle.component';
+import { BrandLogo } from '../../../shared/brand-logo/brand-logo.component';
 
 function matchPassword(control: AbstractControl): ValidationErrors | null {
   const password = control.parent?.get('password')?.value;
@@ -36,6 +37,7 @@ function matchPassword(control: AbstractControl): ValidationErrors | null {
   imports: [
     ThemeToggle,
     LangToggle,
+    BrandLogo,
     TranslatePipe,
     ReactiveFormsModule,
     RouterLink,

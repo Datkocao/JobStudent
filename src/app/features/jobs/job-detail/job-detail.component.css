@@ -104,6 +104,28 @@ h2 {
   color: var(--app-text-muted);
 }
 
+.attach-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--app-text-secondary);
+  cursor: pointer;
+}
+
+.attach-row input[type='checkbox'] {
+  accent-color: var(--ion-color-primary);
+  width: 16px;
+  height: 16px;
+}
+
+.section-help {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--app-text-muted);
+}
+
 .contact-card p {
   margin: 0 0 8px;
   font-size: 0.875rem;

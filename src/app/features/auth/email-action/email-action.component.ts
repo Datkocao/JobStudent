@@ -4,6 +4,7 @@ import { applyActionCode, Auth, checkActionCode, confirmPasswordReset, signOut, 
 import { IonButton, IonContent, IonInput, IonInputPasswordToggle, IonSpinner } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firebaseErrorMessage } from '../../../core/firebase-error';
+import { BrandLogo } from '../../../shared/brand-logo/brand-logo.component';
 import { LangToggle } from '../../../shared/lang-toggle/lang-toggle.component';
 import { ThemeToggle } from '../../../shared/theme-toggle/theme-toggle.component';
 import { ToastService } from '../../../shared/toast/toast.service';
@@ -13,15 +14,19 @@ type State = 'loading' | 'emailChanged' | 'emailVerified' | 'resetForm' | 'reset
 /** Trang mở từ link trong email Firebase (xác nhận, đổi email, đặt lại mật khẩu). */
 @Component({
   selector: 'app-email-action',
-  imports: [TranslatePipe, ThemeToggle, LangToggle, IonContent, IonButton, IonInput, IonInputPasswordToggle, IonSpinner],
+  imports: [TranslatePipe, ThemeToggle, LangToggle, BrandLogo, IonContent, IonButton, IonInput, IonInputPasswordToggle, IonSpinner],
   host: { class: 'ion-page' },
   template: `
     <ion-content>
       <div class="auth-shell">
         <aside class="auth-brand" aria-hidden="true">
           <div class="brand-row">
-            <span class="brand-mark">JS</span>
+            <app-brand-logo [size]="44" [inverted]="true" />
             <span class="brand-name">{{ 'appName' | translate }}</span>
+          </div>
+          <div class="brand-hero">
+            <p class="brand-title">{{ 'brandTagline' | translate }}</p>
+            <p class="brand-desc">{{ 'brandDescription' | translate }}</p>
           </div>
           <p class="brand-foot">{{ 'appName' | translate }} · VI / EN</p>
         </aside>
@@ -29,16 +34,20 @@ type State = 'loading' | 'emailChanged' | 'emailVerified' | 'resetForm' | 'reset
           <div class="auth-card">
             <div class="auth-head">
               <div class="mobile-brand">
-                <span class="brand-mark brand-mark--primary" aria-hidden="true">JS</span>
+                <app-brand-logo [size]="36" />
                 <span class="mobile-brand-name">{{ 'appName' | translate }}</span>
               </div>
               <div class="toggles"><app-theme-toggle /><app-lang-toggle /></div>
             </div>
             @if (state() === 'loading') {
-              <ion-spinner name="crescent" />
+              <div style="display:flex;justify-content:center;padding:32px 0">
+                <ion-spinner name="crescent" />
+              </div>
             } @else {
               <h1 role="status">{{ state() + 'Title' | translate }}</h1>
-              <p>{{ state() + 'Text' | translate }} <strong>{{ email() }}</strong></p>
+              <p style="margin:0 0 18px;font-size:0.9375rem;line-height:1.55;color:var(--app-text-secondary)">
+                {{ state() + 'Text' | translate }} <strong>{{ email() }}</strong>
+              </p>
               @if (state() === 'resetForm') {
                 <ion-input #password type="password" autocomplete="new-password" fill="outline" labelPlacement="stacked" [label]="'newPassword' | translate">
                   <ion-input-password-toggle slot="end" />

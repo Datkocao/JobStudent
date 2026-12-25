@@ -10,4 +10,5 @@ export interface RegisterData extends LoginData {
   fullName: string;
   phone: string;
   company?: CompanyInfo;
+  employerType?: 'individual' | 'business';
 }

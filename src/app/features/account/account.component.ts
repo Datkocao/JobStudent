@@ -7,6 +7,10 @@ import { IonButton, IonInput, IonInputPasswordToggle } from '@ionic/angular';
 import { AuthService } from '../../core/auth/auth.service';
 import { ToastService } from '../../shared/toast/toast.service';
 import { ProfileService } from '../profile/profile.service';
+import { RouterLink } from '@angular/router';
+import { BusinessVerify } from '../verification/business-verify.component';
+import { StudentVerify } from '../verification/student-verify.component';
+import { VerificationService } from '../verification/verification.service';
 import { MyCv } from './my-cv.component';
 import { NotificationList } from './notification-list.component';
 
@@ -16,7 +20,7 @@ function matchNext(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-account',
-  imports: [TranslatePipe, ReactiveFormsModule, IonButton, IonInput, IonInputPasswordToggle, NotificationList, MyCv],
+  imports: [TranslatePipe, ReactiveFormsModule, IonButton, IonInput, IonInputPasswordToggle, NotificationList, MyCv, RouterLink, BusinessVerify, StudentVerify],
   templateUrl: './account.component.html',
   styleUrl: './account.component.css',
 })
@@ -61,7 +65,10 @@ export class Account {
     confirm: ['', [Validators.required, matchNext]],
   });
 
+  protected readonly isAdmin = signal(false);
+
   constructor() {
+    void inject(VerificationService).isAdmin().then((admin) => this.isAdmin.set(admin));
     // Sửa mật khẩu mới thì kiểm tra lại ô nhập lại.
     this.passwordForm.controls.next.valueChanges
       .pipe(takeUntilDestroyed())

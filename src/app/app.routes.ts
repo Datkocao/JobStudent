@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
+import { adminGuard } from './core/auth/admin.guard';
 import { roleGuard } from './core/auth/role.guard';
 import { MainLayout } from './layout/main-layout/main-layout.component';
 
@@ -16,6 +17,12 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/auth/register/register.component').then((m) => m.Register),
+  },
+  {
+    path: 'email-action',
+    title: 'appName',
+    loadComponent: () =>
+      import('./features/auth/email-action/email-action.component').then((m) => m.EmailAction),
   },
   {
     path: '',
@@ -57,6 +64,12 @@ export const routes: Routes = [
         canActivate: [roleGuard('employer')],
         loadComponent: () =>
           import('./features/jobs/my-jobs/my-jobs.component').then((m) => m.MyJobs),
+      },
+      {
+        path: 'admin',
+        title: 'adminTitle',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./features/admin/admin.component').then((m) => m.Admin),
       },
       {
         path: 'account',

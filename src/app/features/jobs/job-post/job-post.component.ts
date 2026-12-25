@@ -18,6 +18,7 @@ import {
   IonSpinner,
   IonTextarea,
 } from '@ionic/angular';
+import { VerificationService } from '../../verification/verification.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Employment, JOB_TYPES, JobInput, PROVINCES, SHIFTS } from '../../../models/job.model';
 import { minWage, WardRegions } from '../../../models/min-wage';
@@ -71,6 +72,7 @@ const POSITIVE_INTEGER = [Validators.required, Validators.min(1), Validators.pat
   styleUrl: './job-post.component.css',
 })
 export class JobPost {
+  private readonly verification = inject(VerificationService);
   private readonly jobService = inject(JobService);
   private readonly profiles = inject(ProfileService);
   private readonly auth = inject(AuthService);
@@ -171,7 +173,7 @@ export class JobPost {
       return;
     }
     const value = this.form.getRawValue();
-    const input: Omit<JobInput, 'verified'> = {
+    const input: Omit<JobInput, 'verified' | 'employerType'> = {
       title: value.title.trim(),
       type: value.type === OTHER_TYPE ? value.customType.trim() : value.type,
       province: value.province,
@@ -196,12 +198,19 @@ export class JobPost {
 
     this.saving.set(true);
     // Đọc lại mỗi lần lưu, vì có thể vừa được duyệt trong lúc đang đăng nhập.
-    const verified = await this.profiles.isVerified(user.uid);
-    if (verified === null) {
+    const employer = await this.verification.getEmployer(user.uid).catch((error) => {
+      console.error(error);
+      void this.toast.error('verificationLoadError');
+      return null;
+    });
+    if (!employer) {
       this.saving.set(false);
       return;
     }
-    const job: JobInput = { ...input, verified };
+    // Nhãn xác thực chỉ đi với đúng tên công ty đã được duyệt.
+    const verified =
+      employer.verified && employer.type === 'business' && employer.companyName === input.companyName;
+    const job: JobInput = { ...input, verified, employerType: employer.type };
     const savedId = this.id
       ? (await this.jobService.update(this.id, job)) && this.id
       : await this.jobService.create(user.uid, job);

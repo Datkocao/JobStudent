@@ -147,6 +147,7 @@ function toJob(id: string, data: DocumentData): Job {
     acceptedCount: data['acceptedCount'] ?? 0,
     closed: data['closed'] ?? false,
     verified: data['verified'] === true,
+    employerType: data['employerType'] ?? 'business',
     companyName: data['companyName'] ?? '',
     companyAddress: data['companyAddress'] ?? '',
     contactPhone: data['contactPhone'] ?? '',

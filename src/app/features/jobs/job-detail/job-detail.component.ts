@@ -3,6 +3,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular';
+import { DOC_KINDS, DocKind } from '../../../models/verification.model';
+import { VerificationService } from '../../verification/verification.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Application, isProfileReady } from '../../../models/application.model';
 import { Job, matchingShifts, remainingSlots } from '../../../models/job.model';
@@ -23,6 +25,10 @@ import { JobService } from '../job.service';
   styleUrl: './job-detail.component.css',
 })
 export class JobDetail {
+  private readonly verification = inject(VerificationService);
+  /** Giấy tờ sinh viên đã tải lên, và những cái được chọn để gửi kèm. */
+  protected readonly owned = signal<DocKind[]>([]);
+  protected readonly chosen = signal<DocKind[]>([]);
   private readonly jobService = inject(JobService);
   private readonly applications = inject(ApplicationService);
   private readonly profiles = inject(ProfileService);
@@ -63,6 +69,25 @@ export class JobDetail {
   constructor() {
     const id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
     void this.load(id);
+  }
+
+  protected canSendId(job: Job): boolean {
+    return job.verified && job.employerType !== 'individual';
+  }
+
+  protected attachable(job: Job): DocKind[] {
+    return this.owned().filter((kind) => kind !== 'citizenId' || this.canSendId(job));
+  }
+
+  protected toggleAttachment(kind: DocKind): void {
+    this.chosen.update((all) => (all.includes(kind) ? all.filter((k) => k !== kind) : [...all, kind]));
+  }
+
+  private async loadDocuments(uid: string): Promise<void> {
+    const found = await Promise.all(
+      DOC_KINDS.map(async (kind) => ((await this.verification.getImage(`users/${uid}/documents/${kind}`)) ? kind : null)),
+    );
+    this.owned.set(found.filter((kind) => kind !== null));
   }
 
   protected async apply(job: Job): Promise<void> {
@@ -114,7 +139,7 @@ export class JobDetail {
       ].join(' '),
       confirmText: 'send',
     });
-    if (send && (await this.applications.submit(job, user.uid, { ...profile, email: user.email }))) {
+    if (send && (await this.applications.submit(job, user.uid, { ...profile, email: user.email }, this.attachable(job).filter((kind) => this.chosen().includes(kind))))) {
       void this.toast.success('applicationSubmitted');
       this.application.set(await this.applications.find(job.id, user.uid));
     }
@@ -161,6 +186,7 @@ export class JobDetail {
       return;
     }
     if (user.role === 'student') {
+      void this.loadDocuments(user.uid);
       this.application.set(await this.applications.find(job.id, user.uid));
       this.saved.set((await this.profiles.getSavedJobIds(user.uid))?.includes(job.id) ?? false);
     } else if (job.employerId === user.uid) {

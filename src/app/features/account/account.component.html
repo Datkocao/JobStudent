@@ -11,6 +11,14 @@
 
 <div class="account-layout">
   <div class="account-col">
+    @if (isAdmin()) {
+      <ion-button routerLink="/admin" expand="block">{{ 'adminTitle' | translate }}</ion-button>
+    }
+    @if (isEmployer) {
+      <app-business-verify />
+    } @else {
+      <app-student-verify />
+    }
     <app-notification-list />
     @if (!isEmployer) {
       <app-my-cv />

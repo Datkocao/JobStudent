@@ -99,6 +99,7 @@ export interface Job extends CompanyInfo {
   closed: boolean;
   /** Nhà tuyển dụng đã được duyệt tay, chụp lại lúc đăng hoặc sửa tin. */
   verified: boolean;
+  employerType: 'individual' | 'business';
 }
 
 export function remainingSlots(job: Job): number {

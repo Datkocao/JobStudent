@@ -67,6 +67,12 @@
               fill="outline"
               [errorText]="'companyAddressRequired' | translate"
             />
+            <label>{{ 'employerType' | translate }}
+              <select formControlName="employerType">
+                <option value="business">{{ 'typeBusiness' | translate }}</option>
+                <option value="individual">{{ 'typeIndividual' | translate }}</option>
+              </select>
+            </label>
             <ion-checkbox formControlName="sameContact" labelPlacement="end">
               {{ 'useSameContact' | translate }}
             </ion-checkbox>

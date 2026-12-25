@@ -15,6 +15,29 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('verified', false) == true;
     }
 
+    function isAdmin() {
+      return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // Phải khớp với isSchoolEmail() trong verification.model.ts.
+    function isSchoolVerified() {
+      return request.auth.token.email_verified == true
+        && request.auth.token.email.lower().matches('[^@]+@[^@]+[.]edu([.]vn)?');
+    }
+
+    // Nhãn trên tin phải đúng loại tài khoản; "đã xác thực" chỉ cho công ty đã duyệt, đúng tên.
+    function validBadge() {
+      return request.resource.data.get('employerType', 'business') == me().get('employerType', 'business')
+        && (request.resource.data.get('verified', false) == false
+          || (ownerIsVerified()
+            && me().get('employerType', 'business') == 'business'
+            && request.resource.data.companyName == me().company.companyName));
+    }
+
     function job(jobId) {
       return get(/databases/$(database)/documents/jobs/$(jobId)).data;
     }
@@ -45,15 +68,17 @@ service cloud.firestore {
         && request.resource.data.companyName.size() > 0
         && request.resource.data.contactPhone.size() > 0
         && request.resource.data.contactEmail.size() > 0
-        && (request.resource.data.get('verified', false) == false || ownerIsVerified());
+        && validBadge();
       allow update: if isEmployer()
         && resource.data.employerId == request.auth.uid
         && request.resource.data.employerId == resource.data.employerId
         && validCount()
         // Giữ nguyên nhãn cũ (nhận đơn, đóng tin) hoặc đổi đúng theo tài khoản.
-        && (request.resource.data.get('verified', false) == resource.data.get('verified', false)
-          || request.resource.data.get('verified', false) == false
-          || ownerIsVerified());
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['verified', 'employerType', 'companyName'])
+          || validBadge());
+      // Admin chỉ được gắn nhãn khi duyệt.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verified', 'employerType']);
       // Không xóa tin, chỉ đóng.
     }
 
@@ -84,11 +109,14 @@ service cloud.firestore {
         && request.resource.data.employerId == job(request.resource.data.jobId).employerId
         && request.resource.data.status == 'pending'
         && request.resource.data.message == ''
+        && (request.resource.data.get('studentVerified', false) == false || isSchoolVerified())
         && jobIsOpen(request.resource.data.jobId);
 
       // Sinh viên: sửa đơn đang chờ, hoặc nộp lại đơn bị từ chối.
       allow update: if isApplicant()
         && resource.data.status in ['pending', 'rejected']
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['studentVerified'])
+          || request.resource.data.studentVerified == false || isSchoolVerified())
         && request.resource.data.status == 'pending'
         && request.resource.data.message == ''
         && request.resource.data.jobId == resource.data.jobId
@@ -108,6 +136,26 @@ service cloud.firestore {
         );
 
       allow delete: if isApplicant() && resource.data.status == 'pending';
+
+      // File kèm CV. CCCD chỉ gửi và xem được với tin của công ty đã xác thực.
+      match /attachments/{kind} {
+        function app() {
+          return get(/databases/$(database)/documents/applications/$(appId)).data;
+        }
+        function trustedJob() {
+          return job(app().jobId).get('verified', false) == true
+            && job(app().jobId).get('employerType', 'business') == 'business';
+        }
+        allow read: if request.auth != null
+          && (app().studentId == request.auth.uid
+            || (app().employerId == request.auth.uid
+              && (kind == 'studentCard' || (kind == 'citizenId' && app().status != 'rejected' && trustedJob()))));
+        allow create, update: if request.auth != null
+          && app().studentId == request.auth.uid
+          && request.resource.data.keys().hasOnly(['image'])
+          && (kind == 'studentCard' || (kind == 'citizenId' && trustedJob()));
+        allow delete: if request.auth != null && appId.matches('.*_' + request.auth.uid);
+      }
     }
 
     // Hồ sơ người dùng.
@@ -116,11 +164,41 @@ service cloud.firestore {
       allow create: if isOwner(uid)
         && request.resource.data.role in ['student', 'employer']
         && request.resource.data.email == request.auth.token.email
-        && !('verified' in request.resource.data);
+        && !('verified' in request.resource.data)
+        && request.resource.data.get('employerType', 'business') in ['individual', 'business'];
       // Không được tự đổi role và verified.
       allow update: if isOwner(uid)
         && request.resource.data.role == resource.data.role
-        && request.resource.data.get('verified', false) == resource.data.get('verified', false);
+        && request.resource.data.get('verified', false) == resource.data.get('verified', false)
+        && request.resource.data.get('employerType', 'business') in ['individual', 'business']
+        // Đã duyệt thì không tự đổi loại, mã số thuế, tên công ty.
+        && (resource.data.get('verified', false) == false
+          || (request.resource.data.get('employerType', 'business') == resource.data.get('employerType', 'business')
+            && request.resource.data.get('taxCode', '') == resource.data.get('taxCode', '')
+            && request.resource.data.get('company', {}).get('companyName', '')
+              == resource.data.get('company', {}).get('companyName', '')));
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verified']);
+
+      match /documents/{kind} {
+        allow read, write: if isOwner(uid) && kind in ['studentCard', 'citizenId'];
+      }
+    }
+
+    match /admins/{uid} {
+      allow get: if isOwner(uid);
+    }
+
+    match /verificationRequests/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isOwner(uid)
+        && me().role == 'employer'
+        && me().get('verified', false) == false
+        && request.resource.data.status == 'pending'
+        && request.resource.data.companyName == me().company.companyName
+        && request.resource.data.taxCode == me().taxCode;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'image']);
     }
   }
 }

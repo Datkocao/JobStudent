@@ -62,11 +62,15 @@
           </p>
         }
 
+        <span class="app-badge" [class.app-badge--success]="item.studentVerified" [class.app-badge--muted]="!item.studentVerified">
+          {{ (item.studentVerified ? 'studentVerified' : 'studentUnverified') | translate }}
+        </span>
+
         <div class="card-actions">
           <ion-button
             fill="outline"
             [attr.aria-expanded]="openId() === item.id"
-            (click)="openId.set(openId() === item.id ? '' : item.id)"
+            (click)="toggleCv(item)"
           >
             {{ (openId() === item.id ? 'hideCv' : 'viewCv') | translate }}
           </ion-button>
@@ -87,6 +91,10 @@
         @if (openId() === item.id) {
           <div class="cv-drawer">
             <app-cv-view [cv]="item.cv" />
+            @for (entry of attachments()[item.id] ?? []; track entry.kind) {
+              <p><strong>{{ entry.kind | translate }}</strong></p>
+              <img [src]="entry.image" [alt]="entry.kind | translate" style="max-width: 100%" />
+            }
           </div>
         }
       </article>

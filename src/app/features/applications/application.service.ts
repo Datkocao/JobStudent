@@ -19,9 +19,12 @@ import { Application, CvSnapshot } from '../../models/application.model';
 import { Job } from '../../models/job.model';
 import { toStudentProfile } from '../../models/user.model';
 import { ToastService } from '../../shared/toast/toast.service';
+import { DOC_KINDS, DocKind } from '../../models/verification.model';
+import { VerificationService } from '../verification/verification.service';
 
 @Service()
 export class ApplicationService {
+  private readonly verification = inject(VerificationService);
   private readonly firestore = inject(Firestore);
   private readonly toast = inject(ToastService);
 
@@ -47,9 +50,13 @@ export class ApplicationService {
   }
 
   /** Nộp mới, hoặc nộp lại đơn đã bị từ chối (ghi đè đơn cũ). */
-  submit(job: Job, studentId: string, cv: CvSnapshot): Promise<boolean> {
-    return this.run(() =>
-      setDoc(this.ref(`${job.id}_${studentId}`), {
+  submit(job: Job, studentId: string, cv: CvSnapshot, attachments: DocKind[] = []): Promise<boolean> {
+    const id = `${job.id}_${studentId}`;
+    return this.run(async () => {
+      // Xóa file kèm của lần nộp trước, tránh gửi lại ngoài ý muốn.
+      await this.removeAttachments(id);
+      await setDoc(this.ref(id), {
+        studentVerified: this.verification.studentVerified(),
         jobId: job.id,
         studentId,
         employerId: job.employerId,
@@ -60,8 +67,20 @@ export class ApplicationService {
         status: 'pending',
         message: '',
         createdAt: serverTimestamp(),
-      }),
-    );
+      });
+      for (const kind of attachments) {
+        const image = await this.verification.getImage(`users/${studentId}/documents/${kind}`);
+        if (image) await setDoc(this.attachment(id, kind), { image });
+      }
+    });
+  }
+
+  private removeAttachments(id: string) {
+    return Promise.all(DOC_KINDS.map((kind) => deleteDoc(this.attachment(id, kind))));
+  }
+
+  private attachment(id: string, kind: DocKind) {
+    return doc(this.firestore, 'applications', id, 'attachments', kind);
   }
 
   /** Thay CV trong đơn đang chờ. */
@@ -70,7 +89,10 @@ export class ApplicationService {
   }
 
   withdraw(id: string): Promise<boolean> {
-    return this.run(() => deleteDoc(this.ref(id)));
+    return this.run(async () => {
+      await this.removeAttachments(id);
+      await deleteDoc(this.ref(id));
+    });
   }
 
   reject(id: string): Promise<boolean> {
@@ -166,6 +188,7 @@ export function toApplication(id: string, data: DocumentData): Application {
     cv: { ...toStudentProfile(data['cv'] ?? {}), email: data['cv']?.['email'] ?? '' },
     status: data['status'],
     message: data['message'] ?? '',
+    studentVerified: data['studentVerified'] === true,
     createdAt: data['createdAt']?.toDate() ?? new Date(),
   };
 }

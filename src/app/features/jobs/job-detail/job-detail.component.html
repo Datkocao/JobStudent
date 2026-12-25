@@ -7,9 +7,13 @@
     <div class="detail-main">
       <section class="app-card hero-card">
         <div class="badge-row">
-          @if (job.verified) {
-            <span class="app-badge app-badge--primary">✓ {{ 'verifiedEmployer' | translate }}</span>
-          }
+          @if (job.employerType === 'individual') {
+        <span class="app-badge app-badge--muted">{{ 'individualBadge' | translate }}</span>
+      } @else if (job.verified) {
+        <span class="app-badge app-badge--primary">✓ {{ 'verifiedEmployer' | translate }}</span>
+      } @else {
+        <span class="app-badge app-badge--muted">{{ 'businessUnverified' | translate }}</span>
+      }
           @if (matches().length) {
             <span class="app-badge app-badge--success">
               ● {{ 'matchesAvailability' | translate: { shifts: (matches() | label) } }}
@@ -105,6 +109,15 @@
               {{ 'viewMyApplications' | translate }}
             </ion-button>
           } @else if (isOpen()) {
+            @for (kind of attachable(job); track kind) {
+              <label>
+                <input type="checkbox" [checked]="chosen().includes(kind)" (change)="toggleAttachment(kind)" />
+                {{ 'attach' | translate }} {{ kind | translate }}
+              </label>
+            }
+            @if (owned().includes('citizenId')) {
+              <p class="section-help">{{ (canSendId(job) ? 'citizenIdConsent' : 'citizenIdBlocked') | translate }}</p>
+            }
             <ion-button expand="block" [disabled]="busy()" (click)="apply(job)">
               {{ (application() ? 'reapply' : 'apply') | translate }}
             </ion-button>

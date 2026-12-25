@@ -66,6 +66,7 @@ export class Register {
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
     confirmPassword: ['', [Validators.required, matchPassword]],
+    employerType: this.fb.control<'individual' | 'business'>('business'),
     sameContact: this.fb.control({ value: false, disabled: true }),
     companyName: this.fb.control({ value: '', disabled: true }, [
       Validators.required,
@@ -144,7 +145,7 @@ export class Register {
             contactEmail: (value.sameContact ? email : value.contactEmail).trim(),
           }
         : undefined;
-    if (await this.auth.register({ role, fullName, phone, email, password, company })) {
+    if (await this.auth.register({ role, fullName, phone, email, password, company, employerType: company && value.employerType })) {
       await this.router.navigateByUrl('/');
     }
     this.loading.set(false);

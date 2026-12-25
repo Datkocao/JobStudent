@@ -9,11 +9,13 @@ import {
   signInWithEmailAndPassword,
   signOut,
   sendPasswordResetEmail,
+  sendEmailVerification,
 } from '@angular/fire/auth';
 import { doc, Firestore, getDoc, serverTimestamp, setDoc } from '@angular/fire/firestore';
 import { LoginData, RegisterData } from '../../models/auth.model';
 import { AppUser } from '../../models/user.model';
 import { ToastService } from '../../shared/toast/toast.service';
+import { isSchoolEmail } from '../../models/verification.model';
 import { firebaseErrorMessage } from '../firebase-error';
 
 /** Đăng ký, đăng nhập, đăng xuất và giữ hồ sơ của người đang đăng nhập. */
@@ -69,6 +71,7 @@ export class AuthService {
         const { uid, ...fields } = profile;
         await setDoc(doc(this.firestore, 'users', uid), {
           ...fields,
+          ...(data.employerType && { employerType: data.employerType }),
           createdAt: serverTimestamp(),
         });
       } catch (error) {
@@ -77,6 +80,10 @@ export class AuthService {
         throw error;
       }
       this.currentUser.set(profile);
+      if (data.role === 'student' && isSchoolEmail(data.email)) {
+        // Gửi lỗi thì vẫn đăng ký xong; gửi lại được ở trang tài khoản.
+        await sendEmailVerification(user).catch((error) => this.report(error));
+      }
       return true;
     } catch (error) {
       this.report(error);
@@ -160,7 +167,7 @@ export class AuthService {
       uid,
       role: data['role'],
       fullName: data['fullName'],
-      email: data['email'],
+      email: this.auth.currentUser?.email ?? data['email'],
       phone: data['phone'],
       company: data['company'],
     };

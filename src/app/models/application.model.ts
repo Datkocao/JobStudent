@@ -25,6 +25,7 @@ export interface Application {
   status: ApplicationStatus;
   /** Lời nhắn của nhà tuyển dụng khi nhận. */
   message: string;
+  studentVerified: boolean;
   createdAt: Date;
 }
 

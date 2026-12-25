@@ -10,10 +10,12 @@
           </p>
         </div>
       </div>
-      @if (job().verified) {
+      @if (job().employerType === 'individual') {
+        <span class="app-badge app-badge--muted">{{ 'individualBadge' | translate }}</span>
+      } @else if (job().verified) {
         <span class="app-badge app-badge--primary">✓ {{ 'verifiedEmployer' | translate }}</span>
-      } @else if (note()) {
-        <span class="app-badge app-badge--muted">{{ note() | translate }}</span>
+      } @else {
+        <span class="app-badge app-badge--muted">{{ 'businessUnverified' | translate }}</span>
       }
     </div>
 
@@ -25,7 +27,7 @@
           ● {{ 'matchesAvailability' | translate: { shifts: (matches() | label) } }}
         </span>
       }
-      @if (job().verified && note()) {
+      @if (note()) {
         <span class="app-badge app-badge--muted">{{ note() | translate }}</span>
       }
     </div>

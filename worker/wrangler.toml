@@ -1,0 +1,3 @@
+name = "jobstudent-tax-lookup"
+main = "tax-lookup.js"
+compatibility_date = "2026-12-01"

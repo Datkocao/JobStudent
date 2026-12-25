@@ -11,6 +11,8 @@ import { EmptyState } from '../../../shared/empty-state/empty-state.component';
 import { Skeleton } from '../../../shared/skeleton/skeleton.component';
 import { JobService } from '../../jobs/job.service';
 import { ApplicationService } from '../application.service';
+import { DOC_KINDS, DocKind } from '../../../models/verification.model';
+import { VerificationService } from '../../verification/verification.service';
 import { CvView } from '../../profile/cv-view/cv-view.component';
 
 @Component({
@@ -36,6 +38,9 @@ export class ApplicantList {
   protected readonly job = signal<Job | null>(null);
   protected readonly items = signal<Application[] | null>(null);
 
+  private readonly verification = inject(VerificationService);
+  protected readonly attachments = signal<Record<string, { kind: DocKind; image: string }[]>>({});
+
   constructor() {
     void this.load();
   }
@@ -48,6 +53,20 @@ export class ApplicantList {
     this.loading.set(true);
     await this.refresh(user.uid);
     this.loading.set(false);
+  }
+
+  protected async toggleCv(item: Application): Promise<void> {
+    const open = this.openId() !== item.id;
+    this.openId.set(open ? item.id : '');
+    if (!open) return;
+    const job = this.job();
+    const kinds = DOC_KINDS.filter(
+      (kind) => kind !== 'citizenId' || (job?.verified && job.employerType !== 'individual' && item.status !== 'rejected'),
+    );
+    const found = await Promise.all(
+      kinds.map(async (kind) => ({ kind, image: await this.verification.getImage(`applications/${item.id}/attachments/${kind}`) })),
+    );
+    this.attachments.update((all) => ({ ...all, [item.id]: found.filter((entry) => entry.image) }));
   }
 
   protected matches(item: Application): string {

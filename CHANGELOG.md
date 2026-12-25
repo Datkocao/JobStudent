@@ -17,6 +17,7 @@ Mẫu copy-paste:
 ## [Unreleased]
 
 ### Added
+- Xác nhận sinh viên bằng email trường, xác nhận doanh nghiệp, trang admin, gửi kèm thẻ SV/CCCD — @datkocao
 - Chế độ sáng/tối: nút chuyển ở header, đăng nhập, đăng ký; nhớ lựa chọn, mặc định theo hệ thống — @datkocao
 - Mô tả tính năng mới (#PR) — @tenthanhvien
 ```

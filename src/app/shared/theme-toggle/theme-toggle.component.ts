@@ -22,7 +22,6 @@ import { ThemeService } from '../../core/theme/theme.service';
   styles: `
     :host {
       display: inline-flex;
-      margin-inline: 6px;
     }
     .theme-pill {
       display: inline-flex;
@@ -40,9 +39,14 @@ import { ThemeService } from '../../core/theme/theme.service';
       outline-offset: 2px;
     }
     span {
-      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 22px;
+      padding: 0 8px;
       border-radius: var(--app-radius-pill);
-      font-size: 0.875rem;
+      font-size: 0.8125rem;
       line-height: 1;
       color: var(--app-text-muted);
       transition: background 0.15s ease, color 0.15s ease;

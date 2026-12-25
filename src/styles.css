@@ -42,12 +42,16 @@
   /* Ngữ nghĩa */
   --app-success: #15803d;
   --app-success-bg: #dcfce7;
+  --app-success-border: rgba(21, 128, 61, 0.22);
   --app-warning: #b45309;
   --app-warning-bg: #fef3c7;
+  --app-warning-border: rgba(180, 83, 9, 0.22);
   --app-danger: #dc2626;
   --app-danger-bg: #fee2e2;
+  --app-danger-border: rgba(220, 38, 38, 0.22);
   --app-info: #0b4fb3;
   --app-info-bg: #e0edff;
+  --app-info-border: rgba(11, 79, 179, 0.22);
   --app-cv-side: #e7e2dd;
   --app-cv-accent: #5b5048;
 
@@ -93,12 +97,16 @@ html.ion-palette-dark {
 
   --app-success: #6ee7a0;
   --app-success-bg: #12361f;
+  --app-success-border: rgba(110, 231, 160, 0.28);
   --app-warning: #fbbf5c;
   --app-warning-bg: #3d2c0c;
+  --app-warning-border: rgba(251, 191, 92, 0.28);
   --app-danger: #fca5a5;
   --app-danger-bg: #431b1b;
+  --app-danger-border: rgba(252, 165, 165, 0.28);
   --app-info: #93bbfd;
   --app-info-bg: #172b4d;
+  --app-info-border: rgba(147, 187, 253, 0.28);
   --app-cv-side: #252a27;
   --app-cv-accent: #c2b3a5;
 
@@ -275,19 +283,19 @@ ion-segment-button {
 .app-status-banner--warning {
   background: var(--app-warning-bg);
   color: var(--app-warning);
-  border: 1px solid rgba(180, 83, 9, 0.2);
+  border: 1px solid var(--app-warning-border);
 }
 
 .app-status-banner--danger {
   background: var(--app-danger-bg);
   color: var(--app-danger);
-  border: 1px solid rgba(220, 38, 38, 0.2);
+  border: 1px solid var(--app-danger-border);
 }
 
 .app-status-banner--success {
   background: var(--app-success-bg);
   color: var(--app-success);
-  border: 1px solid rgba(21, 128, 61, 0.2);
+  border: 1px solid var(--app-success-border);
 }
 
 .app-status-banner--muted {
@@ -299,7 +307,7 @@ ion-segment-button {
 .app-status-banner--info {
   background: var(--app-info-bg);
   color: var(--app-info);
-  border: 1px solid rgba(11, 79, 179, 0.2);
+  border: 1px solid var(--app-info-border);
 }
 
 /* Nút nguy hiểm trong hộp xác nhận (confirm-dialog.service.ts) */

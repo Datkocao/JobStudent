@@ -17,14 +17,13 @@ Mẫu copy-paste:
 ## [Unreleased]
 
 ### Added
-- Xác nhận sinh viên bằng email trường, xác nhận doanh nghiệp, trang admin, gửi kèm thẻ SV/CCCD — @datkocao
-- Chế độ sáng/tối: nút chuyển ở header, đăng nhập, đăng ký; nhớ lựa chọn, mặc định theo hệ thống — @datkocao
 - Mô tả tính năng mới (#PR) — @tenthanhvien
 ```
 
 ## [Unreleased]
 
 ### Added
+- Chế độ sáng/tối: nút chuyển ở header, đăng nhập, đăng ký; nhớ lựa chọn, mặc định theo hệ thống (#10) — @datkocao
 - Quên mật khẩu ở trang đăng nhập: gửi email đặt lại mật khẩu — @datkocao
 - Hình thức bán thời gian / toàn thời gian khi đăng tin và trong bộ lọc — @datkocao
 - Chọn xã, phường khi đăng tin; lương phải từ mức tối thiểu vùng (Nghị định 399/2026) — @datkocao
@@ -40,6 +39,7 @@ Mẫu copy-paste:
 - Tách template và style của từng component ra `.html` / `.css`; mỗi component nằm trong thư mục riêng, riêng `applications/` chia `applicant-list/`, `my-applications/`.
 
 ### Fixed
+- Đồng bộ giao diện sáng/tối sau merge #9 và #10: sửa viền `.app-status-banner` theo biến màu dark mode, đồng bộ `theme-color` trên trình duyệt mobile, căn đều chiều cao & khoảng cách 2 nút `ThemeToggle` / `LangToggle`, thay chữ bị lặp ở banner Trang chủ và màn hình Đăng nhập, cập nhật `docs/i18n.md` (344 key).
 - Merge `origin/main` (`them nhan huy don cv`) và bổ sung đủ bản dịch vi/en cho các màn hình, dialog, toast mới.
 - Đổi mật khẩu: sửa lại ô mật khẩu mới thì ô nhập lại được kiểm tra lại, không còn đổi sang mật khẩu chưa xác nhận — @datkocao
 - Thông báo ở trang Tài khoản hiện đúng trạng thái đơn và đổi theo ngôn ngữ VI/EN — @datkocao

@@ -170,4 +170,5 @@ ion-input {
 .toggles {
   display: flex;
   align-items: center;
+  gap: 8px;
 }

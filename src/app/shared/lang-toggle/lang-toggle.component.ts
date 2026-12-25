@@ -35,10 +35,16 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
       outline-offset: 2px;
     }
     span {
-      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 22px;
+      padding: 0 8px;
       border-radius: var(--app-radius-pill);
       font-size: 0.6875rem;
       font-weight: 700;
+      line-height: 1;
       letter-spacing: 0.02em;
       color: var(--app-text-muted);
       transition: background 0.15s ease, color 0.15s ease;

@@ -1,9 +1,62 @@
-<div class="list-head">
-  <h1>{{ 'jobs' | translate }}</h1>
-  @if (isEmployer()) {
-    <ion-button routerLink="/jobs/post">+ {{ 'postNewJob' | translate }}</ion-button>
+<section class="jobs-hero">
+  <svg class="hero-garland" viewBox="0 0 1180 28" preserveAspectRatio="none">
+    <polyline
+      points="20,8 110,22 200,8 290,22 380,8 470,22 560,8 650,22 740,8 830,22 920,8 1010,22 1100,8"
+      fill="none"
+      stroke="rgba(11,79,68,.55)"
+      stroke-width="2"
+    />
+  </svg>
+  @for (bulb of garlandBulbs; track $index) {
+    <span class="garland-bulb" [style.top]="bulb.y" [style.left]="bulb.x" [style.background]="bulb.color"></span>
   }
-</div>
+  @for (flake of snowflakes; track $index) {
+    <span
+      class="snow-flake"
+      [style.top]="flake.top"
+      [style.left]="flake.left"
+      [style.width]="flake.size"
+      [style.height]="flake.size"
+      [style.opacity]="flake.opacity"
+      [style.animation-duration]="flake.duration"
+      [style.animation-delay]="flake.delay"
+    ></span>
+  }
+  <svg class="hero-reindeer" viewBox="0 0 92 76">
+    <path d="M30 28 Q18 9 7 13 M30 28 Q24 7 36 4" stroke="#6b4321" stroke-width="4" fill="none" stroke-linecap="round" />
+    <path d="M62 28 Q74 9 85 13 M62 28 Q68 7 56 4" stroke="#6b4321" stroke-width="4" fill="none" stroke-linecap="round" />
+    <ellipse cx="46" cy="46" rx="22" ry="19" fill="#8a5a34" />
+    <path d="M28 36 L14 25 L30 42 Z" fill="#8a5a34" />
+    <path d="M64 36 L78 25 L62 42 Z" fill="#8a5a34" />
+    <circle cx="37" cy="43" r="3" fill="#20201c" />
+    <circle cx="55" cy="43" r="3" fill="#20201c" />
+    <circle cx="46" cy="60" r="8" fill="#d6422f" />
+  </svg>
+  <svg class="hero-tree" viewBox="0 0 150 172">
+    <rect x="68" y="140" width="14" height="24" rx="3" fill="#7a4b2e" />
+    <path d="M75 8 L106 56 L44 56 Z" fill="#1b7a46" />
+    <path d="M75 34 L117 87 L33 87 Z" fill="#1b7a46" />
+    <path d="M75 60 L127 119 L23 119 Z" fill="#1b7a46" />
+    <path d="M75 86 L134 140 L16 140 Z" fill="#1b7a46" />
+    <path d="M75 0 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1 Z" fill="#ffd166" />
+    <circle cx="60" cy="49" r="4.5" fill="#d6422f" />
+    <circle cx="93" cy="73" r="4.5" fill="#fff" />
+    <circle cx="55" cy="100" r="5" fill="#ffd166" />
+    <circle cx="101" cy="112" r="4.5" fill="#d6422f" />
+    <circle cx="70" cy="130" r="5" fill="#fff" />
+  </svg>
+  <div class="jobs-hero-copy">
+    <p class="eyebrow">{{ 'forDalatStudents' | translate }}</p>
+    <h1>{{ 'jobsHeroTitle' | translate }}</h1>
+    <p>{{ 'brandTagline' | translate }}</p>
+  </div>
+</section>
+
+@if (isEmployer()) {
+  <div class="list-head">
+    <ion-button routerLink="/jobs/post">+ {{ 'postNewJob' | translate }}</ion-button>
+  </div>
+}
 
 <app-job-search [filter]="filter()" (filterChange)="applyFilter($event)" />
 

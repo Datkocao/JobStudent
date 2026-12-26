@@ -393,5 +393,7 @@
   "invalidText": "Link đã hết hạn hoặc đã được dùng. Hãy gửi lại link mới.",
   "continueToApp": "Vào ứng dụng",
   "lookupAuto": "Tra tự động",
-  "lookupFailed": "Không tra được mã số thuế này"
+  "lookupFailed": "Không tra được mã số thuế này",
+  "jobsHeroTitle": "Việc làm thêm vừa sức, xếp lịch quanh giờ học",
+  "forDalatStudents": "Dành riêng cho sinh viên Đà Lạt"
 }

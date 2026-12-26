@@ -16,6 +16,7 @@ export class JobSearch {
   readonly filter = model.required<JobFilter>();
 
   protected readonly types = JOB_TYPES;
+  protected readonly quickTypes = JOB_TYPES.filter((type) => type !== 'Khác');
   protected readonly provinces = PROVINCES;
   protected readonly shifts = SHIFTS;
   protected readonly open = signal(false);
@@ -26,6 +27,10 @@ export class JobSearch {
 
   protected patch(change: Partial<JobFilter>): void {
     this.filter.update((current) => ({ ...current, ...change }));
+  }
+
+  protected toggleType(type: string): void {
+    this.patch({ type: this.filter().type === type ? '' : type });
   }
 
   protected clear(): void {

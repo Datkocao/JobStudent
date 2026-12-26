@@ -14,6 +14,40 @@ import { JobSearch } from '../job-search/job-search.component';
 import { JobCard } from '../job-card/job-card.component';
 import { JobService } from '../job.service';
 
+/** Một bóng đèn trên dây đèn trang trí. */
+interface GarlandBulb {
+  x: string;
+  y: string;
+  color: string;
+}
+
+/** Một bông tuyết rơi trong banner. */
+interface HeroSnowflake {
+  top: string;
+  left: string;
+  size: string;
+  opacity: number;
+  duration: string;
+  delay: string;
+}
+
+const GARLAND_COLORS = ['#d6422f', '#ffd166', '#1fa56b'];
+
+const GARLAND_BULBS: GarlandBulb[] = Array.from({ length: 13 }, (_, i) => ({
+  x: `${15 + i * 90}px`,
+  y: `${i % 2 === 0 ? 4 : 18}px`,
+  color: GARLAND_COLORS[i % GARLAND_COLORS.length],
+}));
+
+const SNOWFLAKES: HeroSnowflake[] = Array.from({ length: 10 }, (_, i) => ({
+  top: `${(i * 37) % 55}%`,
+  left: `${(i * 131) % 100}%`,
+  size: `${6 + (i % 3) * 3}px`,
+  opacity: 0.5 + (i % 4) * 0.12,
+  duration: `${6 + (i % 5)}s`,
+  delay: `${-(i * 1.7).toFixed(1)}s`,
+}));
+
 @Component({
   selector: 'app-job-list',
   imports: [TranslatePipe, IonButton, RouterLink, JobCard, JobSearch, EmptyState, Pagination, Skeleton],
@@ -36,6 +70,8 @@ export class JobList {
   /** Số thứ tự lần tải, để bỏ kết quả cũ về muộn. */
   private request = 0;
   protected readonly isEmployer = computed(() => this.auth.user()?.role === 'employer');
+  protected readonly garlandBulbs = GARLAND_BULBS;
+  protected readonly snowflakes = SNOWFLAKES;
 
   constructor() {
     void this.load();

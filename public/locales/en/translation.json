@@ -393,5 +393,7 @@
   "invalidText": "The link has expired or was already used. Request a new one.",
   "continueToApp": "Continue to the app",
   "lookupAuto": "Auto look up",
-  "lookupFailed": "Could not look up this tax code"
+  "lookupFailed": "Could not look up this tax code",
+  "jobsHeroTitle": "Part-time jobs that fit around your class schedule",
+  "forDalatStudents": "Made for Da Lat students"
 }

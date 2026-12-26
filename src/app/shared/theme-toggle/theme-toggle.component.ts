@@ -33,6 +33,13 @@ import { ThemeService } from '../../core/theme/theme.service';
       background: var(--app-surface-muted);
       cursor: pointer;
       font: inherit;
+      transition: border-color 0.2s var(--app-ease), transform 0.14s var(--app-ease);
+    }
+    .theme-pill:hover {
+      border-color: var(--app-line-strong);
+    }
+    .theme-pill:active {
+      transform: scale(0.95);
     }
     .theme-pill:focus-visible {
       outline: 2px solid var(--ion-color-primary);
@@ -49,11 +56,15 @@ import { ThemeService } from '../../core/theme/theme.service';
       font-size: 0.8125rem;
       line-height: 1;
       color: var(--app-text-muted);
-      transition: background 0.15s ease, color 0.15s ease;
+      transition:
+        background-color 0.24s var(--app-ease),
+        color 0.24s var(--app-ease),
+        transform 0.28s var(--app-ease-spring);
     }
     span.active {
       background: var(--ion-color-primary);
       color: var(--ion-color-primary-contrast);
+      transform: scale(1.04);
     }
   `,
 })

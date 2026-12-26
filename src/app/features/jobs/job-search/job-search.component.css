@@ -37,6 +37,8 @@ ion-searchbar {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 14px;
   margin-top: 12px;
+  transform-origin: top center;
+  animation: appSlideDown 0.24s var(--app-ease) both;
 }
 
 .filter-help {

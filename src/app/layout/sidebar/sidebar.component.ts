@@ -16,6 +16,7 @@ import {
 import { logOutOutline, personCircleOutline } from 'ionicons/icons';
 import { AuthService } from '../../core/auth/auth.service';
 import { BadgeService } from '../../core/notifications/badge.service';
+import { BrandLogo } from '../../shared/brand-logo/brand-logo.component';
 import { navItemsFor } from '../nav-items';
 
 /** Nội dung menu bên trái. Được đặt trong <ion-menu> của MainLayout (ion-split-pane cần ion-menu là con trực tiếp). */
@@ -23,6 +24,7 @@ import { navItemsFor } from '../nav-items';
   selector: 'app-sidebar',
   imports: [
     TranslatePipe,
+    BrandLogo,
     IonBadge,
     IonHeader,
     IonToolbar,

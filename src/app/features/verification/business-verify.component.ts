@@ -11,37 +11,83 @@ import { VerificationService } from './verification.service';
   selector: 'app-business-verify',
   imports: [TranslatePipe, IonButton],
   template: `
-    <section class="app-card">
-      <h2>{{ 'businessVerification' | translate }}</h2>
-      @if (verified()) {
-        <span class="app-badge app-badge--success">✓ {{ 'verifiedEmployer' | translate }}</span>
-      } @else {
-        <p>
-          <label>{{ 'employerType' | translate }}
-            <select (change)="changeType($event)">
-              <option value="business" [selected]="type() === 'business'">{{ 'typeBusiness' | translate }}</option>
-              <option value="individual" [selected]="type() === 'individual'">{{ 'typeIndividual' | translate }}</option>
-            </select>
-          </label>
-        </p>
-        @if (type() === 'individual') {
+    <section class="app-card verify-card">
+      <div class="verify-head">
+        <h2>{{ 'businessVerification' | translate }}</h2>
+        @if (verified()) {
+          <span class="app-badge app-badge--success">✓ {{ 'verifiedEmployer' | translate }}</span>
+        } @else if (type() === 'individual') {
           <span class="app-badge app-badge--muted">{{ 'individualBadge' | translate }}</span>
         } @else {
-          <span class="app-badge app-badge--muted">{{ 'businessUnverified' | translate }}</span>
+          <span class="app-badge app-badge--warning">{{ 'businessUnverified' | translate }}</span>
+        }
+      </div>
+
+      @if (!verified()) {
+        <label class="field-group">
+          <span>{{ 'employerType' | translate }}</span>
+          <select class="app-select" (change)="changeType($event)">
+            <option value="business" [selected]="type() === 'business'">{{ 'typeBusiness' | translate }}</option>
+            <option value="individual" [selected]="type() === 'individual'">{{ 'typeIndividual' | translate }}</option>
+          </select>
+        </label>
+
+        @if (type() === 'business') {
           @if (request()?.status === 'pending') {
-            <p>{{ 'requestPending' | translate }}</p>
+            <p class="app-status-banner app-status-banner--info" style="margin:0">{{ 'requestPending' | translate }}</p>
           } @else {
             @if (request()?.status === 'rejected') {
-              <p>{{ 'requestRejected' | translate }}</p>
+              <p class="app-status-banner app-status-banner--danger">{{ 'requestRejected' | translate }}</p>
             }
             <p class="section-help">{{ 'businessHelp' | translate }}</p>
-            <p><input #tax inputmode="numeric" [value]="taxCode()" [attr.aria-label]="'taxCode' | translate" [placeholder]="'taxCode' | translate" /></p>
-            <p><input #file type="file" accept="image/*" [attr.aria-label]="'license' | translate" /></p>
-            <ion-button [disabled]="busy()" (click)="submit(tax.value, file)">{{ 'submitRequest' | translate }}</ion-button>
+            <div class="verify-form">
+              <input #tax class="app-input" inputmode="numeric" [value]="taxCode()" [attr.aria-label]="'taxCode' | translate" [placeholder]="'taxCode' | translate" />
+              <label class="app-file-btn">
+                <input #file type="file" accept="image/*" [attr.aria-label]="'license' | translate" />
+              </label>
+              <div>
+                <ion-button [disabled]="busy()" (click)="submit(tax.value, file)">{{ 'submitRequest' | translate }}</ion-button>
+              </div>
+            </div>
           }
         }
       }
     </section>
+  `,
+  styles: `
+    .verify-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 600;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--app-text-secondary);
+    }
+    .section-help {
+      margin: 0 0 12px;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--app-text-muted);
+    }
+    .verify-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
   `,
 })
 export class BusinessVerify {

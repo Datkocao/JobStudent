@@ -12,31 +12,116 @@ import { VerificationService } from './verification.service';
   selector: 'app-student-verify',
   imports: [TranslatePipe, IonButton],
   template: `
-    <section class="app-card">
-      <h2>{{ 'studentVerification' | translate }}</h2>
-      @if (verified()) {
-        <span class="app-badge app-badge--success">✓ {{ 'studentVerified' | translate }}</span>
-      } @else {
-        <span class="app-badge app-badge--muted">{{ 'studentUnverified' | translate }}</span>
-        <p class="section-help">{{ 'schoolEmailHelp' | translate }}</p>
-        <p><input #email type="email" [value]="current" [attr.aria-label]="'schoolEmail' | translate" [placeholder]="'schoolEmail' | translate" /></p>
-        <p><input #password type="password" autocomplete="current-password" [attr.aria-label]="'currentPassword' | translate" [placeholder]="'currentPassword' | translate" /></p>
-        <ion-button [disabled]="busy()" (click)="send(email.value, password.value)">{{ 'sendVerifyLink' | translate }}</ion-button>
-        <ion-button fill="outline" [disabled]="busy()" (click)="check()">{{ 'iHaveVerified' | translate }}</ion-button>
-      }
+    <section class="app-card verify-card">
+      <div class="verify-head">
+        <h2>{{ 'studentVerification' | translate }}</h2>
+        @if (verified()) {
+          <span class="app-badge app-badge--success">✓ {{ 'studentVerified' | translate }}</span>
+        } @else {
+          <span class="app-badge app-badge--muted">{{ 'studentUnverified' | translate }}</span>
+        }
+      </div>
 
-      <p class="section-help">{{ 'documentsHelp' | translate }}</p>
-      @for (kind of kinds; track kind) {
-        <div>
-          <p><strong>{{ kind | translate }}</strong></p>
-          @if (images()[kind]; as image) {
-            <img [src]="image" [alt]="kind | translate" style="max-width: 100%; max-height: 220px" />
-            <ion-button fill="outline" color="danger" [disabled]="busy()" (click)="remove(kind)">{{ 'removeDocument' | translate }}</ion-button>
-          }
-          <p><input type="file" accept="image/*" [attr.aria-label]="kind | translate" [disabled]="busy()" (change)="upload(kind, $event)" /></p>
+      @if (!verified()) {
+        <p class="section-help">{{ 'schoolEmailHelp' | translate }}</p>
+        <div class="verify-fields">
+          <input #email type="email" class="app-input" [value]="current" [attr.aria-label]="'schoolEmail' | translate" [placeholder]="'schoolEmail' | translate" />
+          <input #password type="password" class="app-input" autocomplete="current-password" [attr.aria-label]="'currentPassword' | translate" [placeholder]="'currentPassword' | translate" />
+        </div>
+        <div class="verify-actions">
+          <ion-button [disabled]="busy()" (click)="send(email.value, password.value)">{{ 'sendVerifyLink' | translate }}</ion-button>
+          <ion-button fill="outline" [disabled]="busy()" (click)="check()">{{ 'iHaveVerified' | translate }}</ion-button>
         </div>
       }
+
+      <div class="docs-section">
+        <p class="section-help">{{ 'documentsHelp' | translate }}</p>
+        <div class="docs-grid">
+          @for (kind of kinds; track kind) {
+            <div class="doc-item">
+              <strong class="doc-label">{{ kind | translate }}</strong>
+              @if (images()[kind]; as image) {
+                <img class="doc-preview" [src]="image" [alt]="kind | translate" />
+                <ion-button fill="outline" color="danger" size="small" [disabled]="busy()" (click)="remove(kind)">
+                  {{ 'removeDocument' | translate }}
+                </ion-button>
+              }
+              <label class="app-file-btn">
+                <input type="file" accept="image/*" [attr.aria-label]="kind | translate" [disabled]="busy()" (change)="upload(kind, $event)" />
+              </label>
+            </div>
+          }
+        </div>
+      </div>
     </section>
+  `,
+  styles: `
+    .verify-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 600;
+    }
+    .section-help {
+      margin: 0 0 12px;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--app-text-muted);
+    }
+    .verify-fields {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .verify-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .docs-section {
+      padding-top: 14px;
+      border-top: 1px solid var(--app-line);
+    }
+    .docs-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .doc-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--app-line);
+      border-radius: var(--app-radius);
+      background: var(--ion-background-color);
+    }
+    .doc-label {
+      font-size: 0.875rem;
+      color: var(--ion-text-color);
+    }
+    .doc-preview {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: var(--app-radius-sm);
+      border: 1px solid var(--app-line);
+      object-fit: contain;
+    }
+    @media (min-width: 640px) {
+      .verify-fields {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
   `,
 })
 export class StudentVerify {

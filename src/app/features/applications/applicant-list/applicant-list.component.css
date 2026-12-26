@@ -110,4 +110,6 @@
   margin-top: 4px;
   padding-top: 12px;
   border-top: 1px solid var(--app-line);
+  transform-origin: top center;
+  animation: appSlideDown 0.24s var(--app-ease) both;
 }

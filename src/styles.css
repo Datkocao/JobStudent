@@ -23,6 +23,7 @@
 
   --app-primary-50: #e8f3f1;
   --app-primary-100: #d0e7e3;
+  --app-accent-gold: #ffd166;
 
   /* Trung tính */
   --ion-background-color: #f6f7f5;
@@ -55,7 +56,7 @@
   --app-cv-side: #e7e2dd;
   --app-cv-accent: #5b5048;
 
-  /* Bo góc & bóng đổ */
+  /* Bo góc, bóng đổ & chuyển động */
   --app-radius-sm: 6px;
   --app-radius: 10px;
   --app-radius-lg: 14px;
@@ -63,8 +64,11 @@
   --app-radius-pill: 999px;
 
   --app-shadow-card: 0 2px 8px rgba(28, 36, 33, 0.05), 0 1px 2px rgba(28, 36, 33, 0.03);
-  --app-shadow-card-hover: 0 8px 20px rgba(15, 107, 92, 0.1), 0 2px 6px rgba(28, 36, 33, 0.04);
-  --app-shadow-floating: 0 12px 28px -4px rgba(15, 107, 92, 0.14);
+  --app-shadow-card-hover: 0 10px 24px rgba(15, 107, 92, 0.12), 0 2px 6px rgba(28, 36, 33, 0.04);
+  --app-shadow-floating: 0 14px 32px -6px rgba(15, 107, 92, 0.16);
+
+  --app-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --app-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Chế độ tối: chỉ đổi giá trị biến màu */
@@ -110,9 +114,67 @@ html.ion-palette-dark {
   --app-cv-side: #252a27;
   --app-cv-accent: #c2b3a5;
 
-  --app-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.35);
-  --app-shadow-card-hover: 0 8px 20px rgba(0, 0, 0, 0.45);
-  --app-shadow-floating: 0 12px 28px -4px rgba(0, 0, 0, 0.55);
+  --app-shadow-card: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --app-shadow-card-hover: 0 10px 26px rgba(0, 0, 0, 0.48);
+  --app-shadow-floating: 0 16px 34px -6px rgba(0, 0, 0, 0.58);
+}
+
+/* Chuyển màu mượt khi gạt chế độ sáng/tối */
+html.theme-animating,
+html.theme-animating body,
+html.theme-animating ion-content,
+html.theme-animating ion-toolbar,
+html.theme-animating ion-card,
+html.theme-animating .app-card,
+html.theme-animating .auth-card {
+  transition:
+    background-color 0.26s var(--app-ease),
+    color 0.26s var(--app-ease),
+    border-color 0.26s var(--app-ease);
+}
+
+/* Keyframes chuyển động chung */
+@keyframes appPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes appSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scaleY(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+@keyframes appPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes appBadgePulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
 }
 
 html,
@@ -150,6 +212,11 @@ ion-button {
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0;
+  transition: transform 0.14s var(--app-ease), opacity 0.14s ease;
+}
+
+ion-button:active:not([disabled]) {
+  transform: scale(0.98);
 }
 
 ion-input,
@@ -186,6 +253,7 @@ ion-segment-button {
   border-radius: var(--app-radius-lg);
   box-shadow: var(--app-shadow-card);
   padding: 20px;
+  transition: border-color 0.2s var(--app-ease), box-shadow 0.2s var(--app-ease);
 }
 
 .app-back-link {
@@ -199,12 +267,12 @@ ion-segment-button {
   text-decoration: none;
   padding: 6px 10px 6px 0;
   border-radius: var(--app-radius-sm);
-  transition: opacity 0.15s ease;
+  transition: transform 0.18s var(--app-ease), opacity 0.15s ease;
 }
 
 .app-back-link:hover {
-  opacity: 0.8;
-  text-decoration: underline;
+  transform: translateX(-3px);
+  opacity: 0.85;
 }
 
 .app-badge {
@@ -260,6 +328,58 @@ ion-segment-button {
   font-weight: 500;
 }
 
+/* Form controls gốc được đồng bộ style (dùng ở Xác thực / Admin / Đăng ký) */
+.app-input,
+.app-select {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: var(--app-radius);
+  background: var(--app-surface);
+  color: var(--ion-text-color);
+  font: inherit;
+  font-size: 0.9375rem;
+  outline: none;
+  transition: border-color 0.18s var(--app-ease), box-shadow 0.18s var(--app-ease);
+}
+
+.app-input:focus,
+.app-select:focus {
+  border-color: var(--ion-color-primary);
+  box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.16);
+}
+
+.app-input::placeholder {
+  color: var(--app-text-muted);
+}
+
+.app-file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1.5px dashed var(--app-line-strong);
+  border-radius: var(--app-radius);
+  background: var(--ion-background-color);
+  color: var(--app-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.18s var(--app-ease), background-color 0.18s var(--app-ease),
+    color 0.18s var(--app-ease);
+}
+
+.app-file-btn:hover {
+  border-color: var(--ion-color-primary);
+  background: var(--app-primary-50);
+  color: var(--ion-color-primary);
+}
+
+.app-file-btn input[type='file'] {
+  font-size: 0.8125rem;
+  max-width: 100%;
+}
+
 .app-jobs-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -272,12 +392,50 @@ ion-segment-button {
   }
 }
 
+/* Stagger entrance cho danh sách card */
+.app-jobs-grid > *,
+.app-list > *,
+.applicant-list > * {
+  animation: appPageEnter 0.38s var(--app-ease) both;
+}
+
+.app-jobs-grid > *:nth-child(2),
+.app-list > *:nth-child(2),
+.applicant-list > *:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.app-jobs-grid > *:nth-child(3),
+.app-list > *:nth-child(3),
+.applicant-list > *:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.app-jobs-grid > *:nth-child(4),
+.app-list > *:nth-child(4),
+.applicant-list > *:nth-child(4) {
+  animation-delay: 135ms;
+}
+
+.app-jobs-grid > *:nth-child(5),
+.app-list > *:nth-child(5),
+.applicant-list > *:nth-child(5) {
+  animation-delay: 180ms;
+}
+
+.app-jobs-grid > *:nth-child(n + 6),
+.app-list > *:nth-child(n + 6),
+.applicant-list > *:nth-child(n + 6) {
+  animation-delay: 220ms;
+}
+
 .app-status-banner {
   padding: 12px 16px;
   border-radius: var(--app-radius);
   font-size: 0.875rem;
   font-weight: 500;
   margin: 0 0 16px;
+  animation: appPopIn 0.24s var(--app-ease) both;
 }
 
 .app-status-banner--warning {
@@ -320,4 +478,16 @@ ion-segment-button {
 ion-alert {
   --border-radius: 16px;
   --backdrop-opacity: 0.45;
+}
+
+/* Tôn trọng cài đặt giảm chuyển động của hệ điều hành */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

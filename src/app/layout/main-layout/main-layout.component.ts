@@ -12,4 +12,12 @@ import { Sidebar } from '../sidebar/sidebar.component';
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.css',
 })
-export class MainLayout {}
+export class MainLayout {
+  protected onRouteActivate(content: IonContent, host: HTMLElement): void {
+    void content.scrollToTop(0);
+    // Kích hoạt lại hiệu ứng chuyển trang mượt khi đổi route.
+    host.classList.remove('page-enter');
+    void host.offsetWidth;
+    host.classList.add('page-enter');
+  }
+}

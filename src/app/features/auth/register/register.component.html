@@ -3,7 +3,7 @@
     <div class="auth-card">
       <div class="auth-head">
         <div class="brand-inline">
-          <span class="brand-mark" aria-hidden="true">JS</span>
+          <app-brand-logo [size]="36" />
           <span class="brand-name">{{ 'appName' | translate }}</span>
         </div>
         <div class="toggles">
@@ -67,8 +67,9 @@
               fill="outline"
               [errorText]="'companyAddressRequired' | translate"
             />
-            <label>{{ 'employerType' | translate }}
-              <select formControlName="employerType">
+            <label class="select-field">
+              <span>{{ 'employerType' | translate }}</span>
+              <select class="app-select" formControlName="employerType">
                 <option value="business">{{ 'typeBusiness' | translate }}</option>
                 <option value="individual">{{ 'typeIndividual' | translate }}</option>
               </select>

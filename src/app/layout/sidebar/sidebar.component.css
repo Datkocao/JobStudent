@@ -58,16 +58,23 @@ ion-item {
   font-size: 0.875rem;
   font-weight: 500;
   margin-bottom: 4px;
+  transition: transform 0.16s var(--app-ease), background-color 0.18s var(--app-ease);
 }
 
 ion-item ion-icon {
   color: var(--app-text-muted);
   font-size: 20px;
   margin-inline-end: 12px;
+  transition: transform 0.2s var(--app-ease-spring), color 0.18s var(--app-ease);
 }
 
 ion-item:hover {
   --background: var(--ion-background-color);
+  transform: translateX(2px);
+}
+
+ion-item:hover ion-icon {
+  transform: scale(1.08);
 }
 
 ion-item.selected {
@@ -88,6 +95,7 @@ ion-badge {
   border-radius: var(--app-radius-pill);
   font-size: 0.6875rem;
   font-weight: 700;
+  animation: appPopIn 0.25s var(--app-ease-spring) both;
 }
 
 .account {

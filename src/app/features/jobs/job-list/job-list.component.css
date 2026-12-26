@@ -1,14 +1,131 @@
+.jobs-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 40px clamp(20px, 4vw, 48px) 56px;
+  margin-bottom: 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(circle at 88% 15%, rgba(255, 209, 102, 0.18), transparent 44%),
+    linear-gradient(135deg, #0f6b5c 0%, #0d5e51 60%, #0a4d42 100%);
+  color: #ffffff;
+  box-shadow: var(--app-shadow-floating);
+  animation: appPageEnter 0.36s var(--app-ease) both;
+}
+
+.jobs-hero > .hero-garland,
+.jobs-hero > .garland-bulb,
+.jobs-hero > .snow-flake,
+.jobs-hero > .hero-reindeer,
+.jobs-hero > .hero-tree {
+  position: absolute;
+  z-index: 0;
+}
+
+.hero-garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 24px;
+}
+
+.garland-bulb {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 4px currentColor;
+}
+
+.snow-flake {
+  position: absolute;
+  top: -20px;
+  border-radius: 50%;
+  background: #ffffff;
+  animation-name: heroSnowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  pointer-events: none;
+}
+
+@keyframes heroSnowFall {
+  from {
+    transform: translateY(-16px);
+  }
+  to {
+    transform: translateY(190px);
+  }
+}
+
+.hero-reindeer,
+.hero-tree {
+  height: auto;
+  pointer-events: none;
+}
+
+.hero-reindeer {
+  width: 84px;
+  right: 24%;
+  bottom: 12px;
+}
+
+.hero-tree {
+  width: 130px;
+  right: 4%;
+  bottom: -8px;
+}
+
+@media (max-width: 767px) {
+  .hero-reindeer,
+  .hero-tree {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-flake {
+    animation: none;
+  }
+}
+
+.jobs-hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 620px;
+}
+
+.jobs-hero-copy .eyebrow {
+  margin: 0 0 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--app-accent-gold);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+}
+
+.jobs-hero-copy h1 {
+  margin: 0 0 10px;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.16;
+  color: #ffffff;
+}
+
+.jobs-hero-copy p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 440px;
+}
+
 .list-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   margin-bottom: 16px;
-}
-
-.list-head h1 {
-  margin: 0;
 }
 
 .result-count {

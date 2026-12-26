@@ -32,6 +32,38 @@ ion-searchbar {
   gap: 6px;
 }
 
+.type-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.type-chip {
+  appearance: none;
+  border: 1px solid var(--app-line);
+  background: var(--app-surface);
+  color: var(--ion-text-color);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: var(--app-radius-pill);
+  cursor: pointer;
+  transition: transform 0.16s var(--app-ease-spring), background 0.16s var(--app-ease), color 0.16s var(--app-ease), border-color 0.16s var(--app-ease);
+}
+
+.type-chip:hover {
+  border-color: var(--ion-color-primary);
+}
+
+.type-chip.active {
+  background: var(--ion-color-primary);
+  border-color: var(--ion-color-primary);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
 .fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

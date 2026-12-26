@@ -16,6 +16,20 @@
   </div>
 </div>
 
+<div class="type-chips" role="group" [attr.aria-label]="'jobType' | translate">
+  @for (type of quickTypes; track type) {
+    <button
+      type="button"
+      class="type-chip"
+      [class.active]="filter().type === type"
+      [attr.aria-pressed]="filter().type === type"
+      (click)="toggleType(type)"
+    >
+      {{ type | label }}
+    </button>
+  }
+</div>
+
 @if (open()) {
   <div class="fields app-card">
     <ion-select
